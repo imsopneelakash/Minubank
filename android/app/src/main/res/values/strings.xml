@@ -5,5 +5,5 @@
          Firebase console / google-services.json here. It looks like
          123456789012-abcdef.apps.googleusercontent.com and is required
          for native Google Sign-In in the APK. -->
-    <string name="google_web_client_id">REPLACE_ME_WEB_CLIENT_ID</string>
+    <string name="google_web_client_id">624292164053-nlel8cq20qeg54c6sg3m8nsujtjej5dr.apps.googleusercontent.com</string>
 </resources>

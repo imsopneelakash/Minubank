@@ -57,3 +57,21 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
+
+// Prints the debug signing SHA-1 in CI logs so it can be registered in
+// Firebase (needed for native Google sign-in in the APK).
+tasks.register("printDebugSha1") {
+    doLast {
+        val ks = file(System.getProperty("user.home") + "/.android/debug.keystore")
+        if (ks.exists()) {
+            val proc = ProcessBuilder("keytool", "-list", "-v", "-keystore", ks.absolutePath,
+                "-alias", "androiddebugkey", "-storepass", "android", "-keypass", "android")
+                .redirectErrorStream(true).start()
+            proc.inputStream.bufferedReader().lines()
+                .filter { it.contains("SHA1:") || it.contains("SHA-1:") }
+                .forEach { println("MINUBANK_DEBUG_SHA1 " + it.trim()) }
+            proc.waitFor()
+        }
+    }
+}
+tasks.named("assembleDebug") { dependsOn("printDebugSha1") }
