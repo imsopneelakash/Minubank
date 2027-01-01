@@ -707,8 +707,8 @@ const firebaseConfig = {
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
-  getRedirectResult, signInWithCredential, onAuthStateChanged, signOut
+  getAuth, GoogleAuthProvider, signInWithPopup,
+  signInWithCredential, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction
@@ -1023,7 +1023,9 @@ if (firebaseReady) {
     signInWithPopup(auth, provider).catch(function(err){
       var code = err && err.code ? String(err.code) : "";
       if(code.indexOf("popup-blocked") >= 0 || code.indexOf("operation-not-supported") >= 0){
-        return signInWithRedirect(auth, provider);
+        setSignInBusy(false);
+        connectError("Google sign-in was blocked in this browser. Please open MinuBank in Chrome and tap Continue with Google again.");
+        return;
       }
       setSignInBusy(false);
       connectError(authErrorText(err));
@@ -1603,7 +1605,6 @@ if (firebaseReady) {
   if(firebaseReady){
     showScreen("loading");
     $("loadingText").textContent = "Minu is checking your sign-in…";
-    getRedirectResult(auth).catch(function(err){ connectError(authErrorText(err)); });
     onAuthStateChanged(auth, function(user){
       if(user) onSignedIn(user);
       else onSignedOut();
