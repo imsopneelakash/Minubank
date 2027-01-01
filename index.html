@@ -218,11 +218,31 @@
   .acct-card{flex:1 0 150px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px}
   .acct-card small{color:var(--muted);font-weight:800;display:block}
   .acct-card strong{font-size:1.2rem;font-weight:900}
-  .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
-  .badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;font-weight:800;font-size:.78rem}
+  .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+  .badge{background:linear-gradient(165deg,rgba(34,197,94,.16),var(--card) 60%);border:1.5px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;font-weight:800;font-size:.76rem;position:relative}
   .badge svg{width:42px;height:42px}
-  .badge.locked{opacity:.38;filter:grayscale(.7)}
-  .badge span{display:block;margin-top:3px}
+  .badge.locked{background:rgba(4,21,13,.65);border-color:rgba(23,92,61,.6)}
+  .badge.locked svg{opacity:.35;filter:grayscale(.85)}
+  .badge span{display:block;margin-top:3px;line-height:1.3}
+  .badge .tier{display:inline-block;margin-top:5px;padding:1px 8px;border-radius:999px;font-size:.6rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+  .badge.tier-bronze{border-color:#cd7f32}.badge.tier-bronze .tier{background:rgba(205,127,50,.25);color:#e8a866}
+  .badge.tier-silver{border-color:#b8c4cc}.badge.tier-silver .tier{background:rgba(184,196,204,.22);color:#d7e1e7}
+  .badge.tier-gold{border-color:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.18)}.badge.tier-gold .tier{background:rgba(251,191,36,.22);color:#fcd34d}
+  .badge.tier-platinum{border-color:#7dd3fc;box-shadow:0 0 14px rgba(125,211,252,.2)}.badge.tier-platinum .tier{background:rgba(125,211,252,.2);color:#bae6fd}
+  .badge.tier-diamond{border-color:#c4b5fd;box-shadow:0 0 18px rgba(167,139,250,.35)}.badge.tier-diamond .tier{background:linear-gradient(90deg,rgba(167,139,250,.4),rgba(125,211,252,.4));color:#ede9fe}
+  .badge .b-prog{height:6px;border-radius:99px;background:rgba(74,222,128,.18);margin-top:7px;overflow:hidden}
+  .badge .b-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#4ade80)}
+  .badge .b-num{display:block;margin-top:4px;font-size:.64rem;color:var(--muted);font-weight:800;line-height:1.35}
+  .badge .b-got{display:block;margin-top:5px;font-size:.64rem;color:var(--green2);font-weight:900}
+  .badge-cat{margin:16px 0 8px;font-size:.92rem;font-weight:900;display:flex;align-items:center;gap:8px}
+  .badge-cat svg{width:26px;height:26px}
+  .badge-cat small{color:var(--muted);font-weight:800;margin-left:auto}
+  .badge-summary{display:flex;align-items:center;gap:14px}
+  .badge-summary .b-ring{flex:0 0 auto;text-align:center}
+  .badge-next{margin:10px 0 0;padding:10px 12px;border-radius:13px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);font-weight:800;font-size:.86rem;line-height:1.5}
+  .celebrate{text-align:center}
+  .celebrate svg.big{width:96px;height:96px}
+  .celebrate .badge{margin:8px auto;max-width:220px}
   .chart-bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
   .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;min-width:0}
   .chart-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#4ade80,#16a34a);min-height:4px}
@@ -1035,8 +1055,16 @@ if (firebaseReady) {
      added on another device a second ago is therefore merged in, never
      overwritten (deposits are keyed by id; edits/deletes act by id;
      opening balance and target are last-write-wins). */
+  var badgeCelebrate = false;
+  function checkBadgeCelebration(beforeIds){
+    if(!beforeIds || !state.data) return;
+    var fresh = badgesFor(state.data).filter(function(b){ return b.got && !beforeIds[b.id]; });
+    if(fresh.length) setTimeout(function(){ celebrateBadges(fresh); }, 550);
+  }
   function saveChange(mutator, message, successMsg){
     if(state.busy) return Promise.reject(new Error("Minu is still syncing — one moment."));
+    var beforeBadgeIds = (badgeCelebrate && state.data) ? unlockedBadgeIds(state.data) : null;
+    badgeCelebrate = false;
     state.busy = true;
     setSync("busy", "Syncing…");
     var done = function(){ state.busy = false; };
@@ -1048,6 +1076,7 @@ if (firebaseReady) {
       state.data = local;
       done(); setSync("", syncedLabel()); renderAll();
       if(successMsg) toast(successMsg + " (preview only)", "cat-check");
+      checkBadgeCelebration(beforeBadgeIds);
       return Promise.resolve(true);
     }
 
@@ -1067,6 +1096,7 @@ if (firebaseReady) {
       state.data = data; state.lastSynced = new Date();
       done(); setSync("ok", syncedLabel()); renderAll();
       if(applied && successMsg) toast(successMsg, "cat-check");
+      if(applied) checkBadgeCelebration(beforeBadgeIds);
       return applied;
     }).catch(function(err){
       done(); setSync("err", "Sync failed");
@@ -1652,21 +1682,162 @@ if (firebaseReady) {
     });
     return { current: cur, longest: longest, depositDays: dates.length };
   }
-  function badgesFor(data){
+  /* ---- Streak & Badges: ~60 badges, 6 categories, 5 tiers ---- */
+  var BADGE_TIERS = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
+  function badgeTier(i, n){
+    if(n <= 1) return BADGE_TIERS[0];
+    return BADGE_TIERS[Math.round(i / (n - 1) * (BADGE_TIERS.length - 1))];
+  }
+  function badgeMetrics(data){
     var st = streakInfo(data);
-    var depCount = data.deposits.filter(function(x){ return !isWithdraw(x); }).length;
-    var totalDep = data.deposits.reduce(function(s,x){ return s + (isWithdraw(x) ? 0 : Number(x.amount)); }, 0);
-    var anyTargetDone = (data.targets || []).some(function(t){ var s = targetStats(data, t); return s && s.done; });
-    return [
-      { icon: "cat-coin", label: "First deposit", got: depCount >= 1 },
-      { icon: "cat-fire", label: "7-day streak", got: st.longest >= 7 },
-      { icon: "cat-fire", label: "30-day streak", got: st.longest >= 30 },
-      { icon: "cat-party", label: "100-day streak", got: st.longest >= 100 },
-      { icon: "cat-chart", label: "৳10,000 saved", got: totalDep >= 10000 },
-      { icon: "cat-chart", label: "৳50,000 saved", got: totalDep >= 50000 },
-      { icon: "cat-target", label: "Target reached", got: anyTargetDone },
-      { icon: "cat-check", label: "30 deposits", got: depCount >= 30 }
-    ];
+    var deps = data.deposits.filter(function(x){ return !isWithdraw(x); });
+    var months = {}, weekdays = {}, distinctMonths = {};
+    var maxSingle = 0, earlyBird = 0, weekend = 0, monthOpener = 0;
+    deps.forEach(function(x){
+      var amt = Math.abs(Number(x.amount) || 0);
+      if(amt > maxSingle) maxSingle = amt;
+      var mk = x.date.slice(0, 7); distinctMonths[mk] = true;
+      if(!months[mk]) months[mk] = { dep: 0, days: {}, wd: 0, tx: 0 };
+      months[mk].dep += amt; months[mk].days[x.date] = true; months[mk].tx++;
+      var dow = parseDate(x.date).getDay(); weekdays[dow] = true;
+      if(dow === 0 || dow === 6) weekend++;
+      if(x.date.slice(8, 10) === "01") monthOpener++;
+      if(x.time && x.time < "08:00") earlyBird++;
+    });
+    data.deposits.forEach(function(x){
+      if(!isWithdraw(x)) return;
+      var mk = x.date.slice(0, 7);
+      if(!months[mk]) months[mk] = { dep: 0, days: {}, wd: 0, tx: 0 };
+      months[mk].wd++; months[mk].tx++;
+    });
+    var today = todayStr(), curMk = today.slice(0, 7);
+    var bestMonthDep = 0, bestMonthDayPct = 0, cleanMonth = 0;
+    Object.keys(months).forEach(function(mk){
+      var m = months[mk], p = mk.split("-");
+      var dim = new Date(+p[0], +p[1], 0).getDate();
+      if(m.dep > bestMonthDep) bestMonthDep = m.dep;
+      var pct = Object.keys(m.days).length / dim * 100;
+      if(pct > bestMonthDayPct) bestMonthDayPct = pct;
+      if(mk < curMk && m.tx > 0 && m.wd === 0 && Object.keys(m.days).length > 0) cleanMonth = 1;
+    });
+    if(!cleanMonth){
+      var cm = months[curMk];
+      if(cm && cm.wd === 0 && Object.keys(cm.days).length > 0){
+        var cp = curMk.split("-");
+        cleanMonth = new Date().getDate() / new Date(+cp[0], +cp[1], 0).getDate() * 0.99;
+      }
+    }
+    var dates = deps.map(function(x){ return x.date; }).sort();
+    var comeback = 0;
+    for(var i = 1; i < dates.length; i++)
+      if(diffDays(dates[i - 1], dates[i]) >= 7) comeback++;
+    var targets = data.targets || [];
+    var reached = 0, biggestReached = 0;
+    targets.forEach(function(t){
+      var s = targetStats(data, t);
+      if(s && s.done){ reached++; if(t.amount > biggestReached) biggestReached = t.amount; }
+    });
+    var richAccounts = (data.accounts || []).filter(function(a){
+      return accountBalance(data, a.id) > 0;
+    }).length;
+    return {
+      streak: st, depCount: deps.length,
+      balance: Math.max(0, totalBalance(data)),
+      totalDeposited: deps.reduce(function(s, x){ return s + Math.abs(Number(x.amount) || 0); }, 0),
+      bestMonthDep: bestMonthDep, bestMonthDayPct: bestMonthDayPct, cleanMonth: cleanMonth,
+      maxSingle: maxSingle, earlyBird: earlyBird, weekend: weekend,
+      monthOpener: monthOpener, comeback: comeback,
+      weekdays: Object.keys(weekdays).length,
+      distinctMonths: Object.keys(distinctMonths).length,
+      targetsSet: targets.length, targetsReached: reached, biggestReached: biggestReached,
+      richAccounts: richAccounts
+    };
+  }
+  function badgesFor(data){
+    var m = badgeMetrics(data), out = [];
+    function series(cat, icon, unit, goals, value, labelFn){
+      goals.forEach(function(g, i){
+        out.push({ id: cat + "-" + g, cat: cat, icon: icon, unit: unit,
+          label: labelFn(g), tier: badgeTier(i, goals.length),
+          value: value, goal: g, got: value >= g });
+      });
+    }
+    function one(cat, icon, unit, id, label, tier, value, goal){
+      out.push({ id: id, cat: cat, icon: icon, unit: unit, label: label,
+        tier: tier, value: value, goal: goal, got: value >= goal });
+    }
+    series("Streak", "cat-fire", "days",
+      [3, 7, 14, 21, 30, 45, 60, 90, 120, 180, 270, 365],
+      m.streak.longest, function(g){ return g + "-Day Streak"; });
+    series("Savings Milestones", "cat-coin", "tk",
+      [1000, 5000, 10000, 25000, 50000, 75000, 100000, 150000, 200000, 300000, 500000, 750000, 1000000, 2500000, 5000000],
+      m.balance, function(g){ return fmtTk(g) + " Savings"; });
+    series("Deposit Count", "cat-deposit", "count",
+      [1, 10, 30, 50, 100, 200, 365, 500],
+      m.depCount, function(g){ return g === 1 ? "First Deposit" : g + " Deposits"; });
+    series("Monthly Power", "cat-chart", "tk",
+      [5000, 10000, 25000, 50000],
+      m.bestMonthDep, function(g){ return fmtTk(g) + " in a Month"; });
+    one("Monthly Power", "cat-party", "pct", "perfect-month", "Deposit Every Day of a Month", "Gold", m.bestMonthDayPct, 100);
+    one("Monthly Power", "cat-check", "pct", "clean-month", "No-Withdraw Month", "Silver", m.cleanMonth * 100, 100);
+    one("Targets", "cat-target", "count", "target-set", "First Target Set", "Bronze", m.targetsSet, 1);
+    series("Targets", "cat-target", "count", [1, 3, 5],
+      m.targetsReached, function(g){ return g === 1 ? "Target Reached" : g + " Targets Reached"; });
+    series("Targets", "cat-party", "tk", [100000, 500000, 1000000],
+      m.biggestReached, function(g){ return fmtTk(g) + " Target Reached"; });
+    series("Big Deposits", "cat-coin", "tk", [5000, 10000, 25000, 50000, 100000],
+      m.maxSingle, function(g){ return "Single Deposit " + fmtTk(g); });
+    one("Habits", "cat-idea", "count", "early-bird", "Early Bird (before 8 AM)", "Bronze", m.earlyBird, 1);
+    one("Habits", "cat-idea", "count", "dawn-saver", "Dawn Saver ×10", "Silver", m.earlyBird, 10);
+    one("Habits", "cat-check", "count", "all-week", "All-Week Saver (7 weekdays)", "Silver", m.weekdays, 7);
+    one("Habits", "cat-party", "count", "weekend", "Weekend Saver ×10", "Bronze", m.weekend, 10);
+    one("Habits", "cat-deposit", "count", "month-opener", "Month Opener ×3", "Silver", m.monthOpener, 3);
+    one("Habits", "cat-fire", "count", "comeback", "Comeback Saver", "Bronze", m.comeback, 1);
+    one("Habits", "cat-chart", "count", "loyal-6", "Loyal Saver — 6 Months", "Gold", m.distinctMonths, 6);
+    one("Habits", "cat-chart", "count", "loyal-12", "Year-Round Saver — 12 Months", "Platinum", m.distinctMonths, 12);
+    one("Habits", "cat-coin", "count", "multi-account", "Multi-Account Saver", "Silver", m.richAccounts, 2);
+    return out;
+  }
+  function unlockedBadgeIds(data){
+    var set = {};
+    badgesFor(data).forEach(function(b){ if(b.got) set[b.id] = b; });
+    return set;
+  }
+  function badgeProgressText(b){
+    function f(v){
+      if(b.unit === "tk") return fmtTk(Math.min(v, b.goal));
+      if(b.unit === "pct") return Math.floor(Math.min(v, b.goal)) + "%";
+      return Math.min(Math.floor(v), b.goal) + (b.unit === "days" ? " days" : "");
+    }
+    var left = Math.max(0, b.goal - b.value);
+    var leftTxt = b.unit === "tk" ? fmtTk(left) + " to go"
+      : b.unit === "pct" ? Math.ceil(left) + "% to go"
+      : Math.ceil(left) + (b.unit === "days" ? " day(s) to go" : " to go");
+    return f(b.value) + " / " + f(b.goal) + " · " + leftTxt;
+  }
+  var badgesExpanded = false;
+  function badgeCardHtml(b){
+    var pct = b.goal > 0 ? Math.min(100, b.value / b.goal * 100) : 0;
+    return '<div class="badge tier-' + b.tier.toLowerCase() + (b.got ? "" : " locked") + '">' +
+      cat(b.icon) + "<span>" + esc(b.label) + "</span>" +
+      '<span class="tier">' + b.tier + "</span>" +
+      (b.got ? '<span class="b-got">Unlocked ✓</span>'
+        : '<div class="b-prog"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+          '<span class="b-num">' + esc(badgeProgressText(b)) + "</span>") +
+      "</div>";
+  }
+  function celebrateBadges(newBadges){
+    if(!newBadges.length) return;
+    openModal({
+      icon: "cat-party",
+      title: newBadges.length === 1 ? "New Badge Unlocked!" : newBadges.length + " New Badges Unlocked!",
+      confirmLabel: "Great!",
+      bodyHtml: '<div class="celebrate">' + cat("cat-party", "big") +
+        "<p>Minu is proud of you — keep saving, keep shining!</p>" +
+        newBadges.map(badgeCardHtml).join("") + "</div>",
+      onConfirm: function(){}
+    });
+    var cancel = $("modalCancel"); if(cancel) cancel.style.display = "none";
   }
   function monthKey(offset){
     var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset);
@@ -1695,13 +1866,42 @@ if (firebaseReady) {
         fmtTk(accountBalance(data, a.id)) + "</strong></div>";
     }).join("") + "</div>";
     var st = streakInfo(data);
+    var allBadges = badgesFor(data);
+    var unlocked = allBadges.filter(function(b){ return b.got; });
+    var locked = allBadges.filter(function(b){ return !b.got; });
+    locked.sort(function(a, b){
+      var pa = a.goal ? a.value / a.goal : 0, pb = b.goal ? b.value / b.goal : 0;
+      if(pb !== pa) return pb - pa;
+      return (a.goal - a.value) - (b.goal - b.value);
+    });
+    var next = locked[0];
+    var cats = [];
+    allBadges.forEach(function(b){ if(cats.indexOf(b.cat) < 0) cats.push(b.cat); });
+    var catIcons = { "Streak": "cat-fire", "Savings Milestones": "cat-coin",
+      "Deposit Count": "cat-deposit", "Monthly Power": "cat-chart",
+      "Targets": "cat-target", "Big Deposits": "cat-coin", "Habits": "cat-idea" };
     $("dashBadges").innerHTML = "<h3>" + cat("cat-party") + "Streak & Badges</h3>" +
-      '<p class="hint" style="margin:0 0 10px">Current streak <b>' + st.current + " day(s)</b> · longest <b>" +
-      st.longest + " day(s)</b></p>" +
-      '<div class="badge-grid">' + badgesFor(data).map(function(b){
-        return '<div class="badge' + (b.got ? "" : " locked") + '">' + cat(b.icon) +
-          "<span>" + esc(b.label) + "</span></div>";
-      }).join("") + "</div>";
+      '<div class="badge-summary">' + ringHtml(allBadges.length ? unlocked.length / allBadges.length * 100 : 0) +
+      '<div><strong style="font-size:1.25rem">' + unlocked.length + " / " + allBadges.length + " badges</strong>" +
+      '<p class="hint" style="margin:2px 0 0">Current streak <b>' + st.current + " day(s)</b> · longest <b>" +
+      st.longest + " day(s)</b> · deposit days <b>" + st.depositDays + "</b></p></div></div>" +
+      (next
+        ? '<p class="badge-next">🏆 Next badge: <b>' + esc(next.label) + "</b> (" + next.tier + ") — " +
+          esc(badgeProgressText(next)) + ". You can do it!</p>"
+        : '<p class="badge-next">🏆 Every badge unlocked — MinuBank legend!</p>') +
+      '<button class="btn secondary small" type="button" id="badgeToggle" style="margin-top:12px">' +
+      cat("cat-party") + (badgesExpanded ? "Hide all badges" : "See all " + allBadges.length + " badges") + "</button>" +
+      (badgesExpanded
+        ? cats.map(function(c){
+            var inCat = allBadges.filter(function(b){ return b.cat === c; });
+            var gotN = inCat.filter(function(b){ return b.got; }).length;
+            return '<div class="badge-cat">' + cat(catIcons[c] || "cat-party") + esc(c) +
+              "<small>" + gotN + " / " + inCat.length + "</small></div>" +
+              '<div class="badge-grid">' + inCat.map(badgeCardHtml).join("") + "</div>";
+          }).join("")
+        : "");
+    var bt = $("badgeToggle");
+    if(bt) bt.addEventListener("click", function(){ badgesExpanded = !badgesExpanded; renderDashExtras(); });
     // analytics last 6 months net
     var months = [], max = 1;
     for(var i = 5; i >= 0; i--){
@@ -1942,6 +2142,7 @@ if (firebaseReady) {
     var entry = { id: uid(), date: date, time: time, amount: Math.round(amt*100)/100, note: note,
       type: depType, accountId: $("depAccount").value || MAIN_ACCT, createdAt: new Date().toISOString() };
     $("depSaveBtn").disabled = true;
+    badgeCelebrate = true;
     saveChange(function(data){
       if(data.deposits.some(function(x){ return x.id === entry.id; })) return false;
       data.deposits.push(entry);
