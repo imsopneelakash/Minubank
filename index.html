@@ -49,9 +49,9 @@
   .icon-btn svg{width:26px;height:26px}
   /* bottom nav — poster style */
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(4,21,13,.98);border-top:1px solid rgba(34,197,94,.3);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  nav.tabs .tabs-in{display:grid;grid-template-columns:repeat(6,1fr);max-width:520px;margin:0 auto}
-  nav.tabs button{background:none;border:none;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:.6rem;font-weight:800;color:var(--muted);min-height:58px;line-height:1.15}
-  nav.tabs button svg{width:26px;height:26px}
+  nav.tabs .tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:520px;margin:0 auto}
+  nav.tabs button{background:none;border:none;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;font-weight:800;color:var(--muted);min-height:58px;line-height:1.15}
+  nav.tabs button svg{width:30px;height:30px}
   nav.tabs button.active{color:var(--green2)}
   nav.tabs button.active .tab-cat{background:rgba(34,197,94,.2)}
   .tab-cat{border-radius:12px;padding:1px 7px;display:grid;place-items:center}
@@ -272,14 +272,6 @@
   .lock-screen svg.big{width:110px;height:110px}
   .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .target-item{margin-bottom:12px}
-  .ch-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-  .ch-cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:rgba(4,21,13,.55);color:var(--muted);font-size:.62rem;font-weight:800;display:grid;place-items:center;padding:0}
-  .ch-cell.done{background:linear-gradient(135deg,#4ade80,#16a34a);color:#04150d;border-color:#2ee6a8}
-  .ch-cell.today{border:2px solid var(--amber);color:#fff;box-shadow:0 0 0 2px rgba(245,166,35,.35)}
-  .ch-cell.missed{background:rgba(220,38,38,.28);color:#fecaca;border-color:rgba(248,113,113,.6)}
-  .ch-bar{height:12px;border-radius:999px;background:rgba(4,21,13,.7);border:1px solid var(--line);overflow:hidden}
-  .ch-bar i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#16a34a);border-radius:999px}
-  .ch-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
   @media print{body{background:#fff;color:#000}header.top,nav.tabs,#toast,footer,.no-print{display:none!important}.view{display:none!important}#view-history{display:block!important}.card{box-shadow:none;border-color:#ccc;background:#fff;color:#000}.hint,.tm-sub{color:#333}}
 </style>
 </head>
@@ -331,11 +323,6 @@
     <circle cx="48" cy="48" r="14" fill="var(--coral)" stroke="var(--card)" stroke-width="3"/>
     <circle cx="48" cy="48" r="8.6" fill="#fff"/>
     <circle cx="48" cy="48" r="4.4" fill="var(--coral)"/>
-  </symbol>
-  <symbol id="cat-365" viewBox="0 0 64 64">
-    <use href="#catBase"/>
-    <rect x="34" y="34" width="28" height="26" rx="5" fill="var(--amber)" stroke="var(--card)" stroke-width="3"/>
-    <text x="48" y="52" text-anchor="middle" font-size="13" font-weight="900" fill="#7a4d00" font-family="Nunito,sans-serif">365</text>
   </symbol>
   <symbol id="cat-settings" viewBox="0 0 64 64">
     <use href="#catBase"/><use href="#badgeBase"/>
@@ -492,7 +479,6 @@
       <button type="button" data-view="deposit"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-deposit"/></svg></span>Deposit</button>
       <button type="button" data-view="history"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-history"/></svg></span>History</button>
       <button type="button" data-view="target"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-target"/></svg></span>Target</button>
-      <button type="button" data-view="challenge"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-365"/></svg></span><span>365<br>Challenge</span></button>
       <button type="button" data-view="settings"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-settings"/></svg></span>Settings</button>
     </div>
   </nav>
@@ -544,7 +530,6 @@
         </div>
 
         <div class="card" id="dashTargetCard"></div>
-        <div class="card" id="dashChallenge"></div>
 
         <div class="chips-row">
           <div class="mini-stat">
@@ -701,11 +686,6 @@
       </div>
     </section>
 
-    <!-- ===== 365 CHALLENGE ===== -->
-    <section class="view" id="view-challenge">
-      <h2 class="screen-title">365 Challenge</h2>
-      <div class="grid" id="challengeMain"></div>
-    </section>
 
     <!-- ===== SETTINGS (poster) ===== -->
     <section class="view" id="view-settings">
@@ -960,7 +940,7 @@ function loadFirebase(){
       app: "MinuBank", version: 2,
       openingBalance: null, openingDate: null,
       accounts: [{ id: MAIN_ACCT, name: "Main Account", opening: null, openingDate: null }],
-      deposits: [], target: null, targets: [], challenge: null,
+      deposits: [], target: null, targets: [],
       settings: { reminder: { enabled: false, time: "21:00" }, pinHash: null, pinSalt: null },
       updatedAt: new Date().toISOString()
     };
@@ -994,8 +974,6 @@ function loadFirebase(){
             amount: Math.abs(Number(x.amount)), note: x.note || "",
             type: x.type === "withdraw" ? "withdraw" : "deposit",
             accountId: acctIds[x.accountId] ? x.accountId : d.accounts[0].id,
-            challengeDays: Array.isArray(x.challengeDays)
-              ? x.challengeDays.map(Number).filter(function(n){ return n >= 1 && n <= 365; }) : [],
             createdAt: x.createdAt || null
           };
         });
@@ -1009,18 +987,6 @@ function loadFirebase(){
       if(Array.isArray(raw.targets)) d.targets = raw.targets.map(normTarget).filter(Boolean);
       if(!d.targets.length && raw.target){ var lt = normTarget(raw.target); if(lt) d.targets = [lt]; }
       d.target = d.targets.length ? d.targets[0] : null;
-      if(raw.challenge && raw.challenge.startDate){
-        var paid = {};
-        if(raw.challenge.paid && typeof raw.challenge.paid === "object"){
-          Object.keys(raw.challenge.paid).forEach(function(k){
-            var n = Number(k);
-            if(n >= 1 && n <= 365 && raw.challenge.paid[k]) paid[n] = String(raw.challenge.paid[k]);
-          });
-        }
-        d.challenge = { startDate: raw.challenge.startDate,
-          accountId: acctIds[raw.challenge.accountId] ? raw.challenge.accountId : d.accounts[0].id,
-          paid: paid };
-      }
       if(raw.settings && typeof raw.settings === "object"){
         var r = raw.settings.reminder || {};
         d.settings.reminder = { enabled: !!r.enabled,
@@ -1658,7 +1624,6 @@ function loadFirebase(){
     $("recentList").innerHTML = recent.length
       ? '<ul class="dep-list">' + recent.map(function(x){ return depositRow(x, balances[x.id], false); }).join("") + "</ul>"
       : emptyState("cat-sleep", "No transactions yet. Your first one will appear here.", "Add your first deposit", "deposit");
-    renderDashChallenge();
   }
 
   function renderDeposit(){
@@ -2095,159 +2060,6 @@ function loadFirebase(){
   }
 
 
-  /* ---------------- 365 Challenge ----------------
-     Day N = deposit ৳N (Day 1 = ৳1 ... Day 365 = ৳365).
-     Total ৳66,795. No multiplier, no reverse. */
-  /*CH-LOGIC-START*/
-  var CH_TOTAL = 66795;
-  function chDayNumber(startDate, onDate){ return diffDays(startDate, onDate) + 1; }
-  function chSum(days){ return days.reduce(function(s,n){ return s + n; }, 0); }
-  function chPaidDays(ch){ return ch ? Object.keys(ch.paid || {}).map(Number) : []; }
-  function chUnpaidUpTo(ch, dayNum){
-    var out = [], last = Math.min(dayNum, 365);
-    for(var n = 1; n <= last; n++) if(!(ch.paid && ch.paid[n])) out.push(n);
-    return out;
-  }
-  /*CH-LOGIC-END*/
-  function chStats(data){
-    var ch = data.challenge; if(!ch) return null;
-    var today = todayStr(), dayNum = chDayNumber(ch.startDate, today);
-    var paidDays = chPaidDays(ch), saved = chSum(paidDays);
-    var unpaid = dayNum >= 1 ? chUnpaidUpTo(ch, dayNum) : [];
-    return { ch: ch, today: today, dayNum: dayNum, paidDays: paidDays,
-      doneCount: paidDays.length, saved: saved, remaining: CH_TOTAL - saved,
-      pct: Math.round(saved / CH_TOTAL * 1000) / 10,
-      unpaid: unpaid, missed: unpaid.filter(function(n){ return n < dayNum; }),
-      todayUnpaid: dayNum >= 1 && dayNum <= 365 && !(ch.paid && ch.paid[dayNum]),
-      finishDate: addDays(ch.startDate, 364),
-      complete: paidDays.length >= 365 };
-  }
-  function payChallengeDays(days){
-    var s = chStats(state.data);
-    if(!s){ toast("Start the 365 Challenge first", "cat-idea"); return; }
-    var wanted = days.filter(function(n){
-      return n >= 1 && n <= 365 && n <= s.dayNum && !(s.ch.paid && s.ch.paid[n]);
-    });
-    if(!wanted.length){ toast("Nothing to pay — already done", "cat-check"); return; }
-    var entry = { id: uid(), date: todayStr(), time: nowTimeStr(), amount: chSum(wanted),
-      note: wanted.length === 1 ? "365 Challenge Day " + wanted[0]
-        : "365 Challenge catch-up (Days " + wanted[0] + "–" + wanted[wanted.length-1] + ")",
-      type: "deposit", accountId: s.ch.accountId, challengeDays: wanted.slice(),
-      createdAt: new Date().toISOString() };
-    badgeCelebrate = true;
-    saveChange(function(data){
-      if(!data.challenge) return false;
-      var dn = chDayNumber(data.challenge.startDate, todayStr());
-      var fresh = wanted.filter(function(n){
-        return n <= dn && !(data.challenge.paid && data.challenge.paid[n]);
-      });
-      if(!fresh.length) return false;
-      entry.amount = chSum(fresh); entry.challengeDays = fresh.slice();
-      entry.note = fresh.length === 1 ? "365 Challenge Day " + fresh[0]
-        : "365 Challenge catch-up (Days " + fresh[0] + "–" + fresh[fresh.length-1] + ")";
-      if(data.deposits.some(function(x){ return x.id === entry.id; })) return false;
-      data.deposits.push(entry);
-      data.challenge.paid = data.challenge.paid || {};
-      fresh.forEach(function(n){ data.challenge.paid[n] = entry.id; });
-    }, "MinuBank 365 Challenge " + fmtTk(entry.amount),
-       "365 Challenge: " + fmtTk(entry.amount) + " deposited")
-    .catch(function(){});
-  }
-  function renderDashChallenge(){
-    var box = $("dashChallenge"); if(!box || !state.data) return;
-    var s = chStats(state.data);
-    if(!s){
-      box.innerHTML = '<h3>' + cat("cat-365") + '365 Challenge</h3>' +
-        '<p class="hint" style="margin:0 0 12px">Day 1 = ৳1, Day 2 = ৳2 … Day 365 = ৳365. One year, ' +
-        fmtTk(CH_TOTAL) + ' saved.</p>' +
-        '<button class="btn small" type="button" data-goto="challenge">' + cat("cat-365") + 'Start challenge</button>';
-      return;
-    }
-    var line = s.complete ? "Challenge complete — " + fmtTk(CH_TOTAL) + " saved! 🎉"
-      : s.dayNum < 1 ? "Starts " + fmtDate(s.ch.startDate)
-      : s.todayUnpaid ? "Today: Day " + s.dayNum + " — deposit " + fmtTk(s.dayNum)
-      : "Day " + Math.min(s.dayNum,365) + " done ✓ · " + s.doneCount + "/365 days";
-    box.innerHTML = '<h3>' + cat("cat-365") + '365 Challenge</h3>' +
-      '<p class="hint" style="margin:0 0 8px"><b>' + esc(line) + '</b> · ' +
-      fmtTk(s.saved) + ' of ' + fmtTk(CH_TOTAL) + ' (' + s.pct + '%)</p>' +
-      '<div class="ch-bar"><i style="width:' + Math.min(100, s.pct) + '%"></i></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
-      (s.todayUnpaid ? '<button class="btn small" type="button" data-chpaytoday="1">Deposit ' + fmtTk(s.dayNum) + '</button>' : "") +
-      '<button class="btn secondary small" type="button" data-goto="challenge">Open challenge</button></div>';
-  }
-  function renderChallenge(){
-    var box = $("challengeMain"); if(!box || !state.data) return;
-    var data = state.data, s = chStats(data);
-    if(!s){
-      box.innerHTML =
-        '<div class="card"><h3>' + cat("cat-365") + 'Save ' + fmtTk(CH_TOTAL) + ' in 365 days</h3>' +
-        '<p class="hint">Day 1 deposit ৳1, Day 2 deposit ৳2, Day 3 deposit ৳3 — every day ' +
-        'the amount equals the day number, up to Day 365 = ৳365. Total at year end: <b>' +
-        fmtTk(CH_TOTAL) + '</b>. Each day is one tap here and lands in your balance, history and streak.</p>' +
-        '<form id="challengeStartForm">' +
-        '<label class="f"><span>Start date (Day 1)</span>' +
-        '<input type="date" id="chStartDate" value="' + todayStr() + '" required></label>' +
-        '<label class="f"><span>Bank Account</span><select id="chAccount"></select></label>' +
-        '<button class="btn block" type="submit">' + cat("cat-365") + 'Start 365 Challenge</button>' +
-        '</form></div>';
-      fillAccountSelect($("chAccount"), data.accounts[0].id);
-      return;
-    }
-    var todayCard;
-    if(s.complete){
-      todayCard = '<h3>' + cat("cat-party") + 'Challenge complete! 🎉</h3>' +
-        '<p class="hint" style="margin:0">All 365 days done — ' + fmtTk(CH_TOTAL) + ' saved. Minu is proud of you.</p>';
-    } else if(s.dayNum < 1){
-      todayCard = '<h3>' + cat("cat-365") + 'Starts ' + esc(fmtDate(s.ch.startDate)) + '</h3>' +
-        '<p class="hint" style="margin:0">Day 1 = ৳1 on ' + esc(fmtDate(s.ch.startDate)) +
-        '. Finish date: ' + esc(fmtDate(s.finishDate)) + '.</p>';
-    } else if(s.dayNum > 365){
-      todayCard = '<h3>' + cat("cat-365") + 'Challenge period ended</h3>' +
-        '<p class="hint" style="margin:0">' + s.doneCount + '/365 days paid. ' +
-        (s.unpaid.length ? 'Tap the red days below or catch up to finish.' : '') + '</p>';
-    } else if(s.todayUnpaid){
-      todayCard = '<h3>' + cat("cat-365") + 'Today: Day ' + s.dayNum + ' — ' + fmtTk(s.dayNum) + '</h3>' +
-        '<p class="hint" style="margin:0 0 12px">' + esc(fmtDate(s.today)) + ' · into ' +
-        esc(accountName(data, s.ch.accountId)) + '</p>' +
-        '<button class="btn block" type="button" data-chpaytoday="1">' + cat("cat-deposit") +
-        'Deposit ' + fmtTk(s.dayNum) + ' for Day ' + s.dayNum + '</button>';
-    } else {
-      todayCard = '<h3>' + cat("cat-check") + 'Day ' + s.dayNum + ' done ✓</h3>' +
-        '<p class="hint" style="margin:0">Today\'s ' + fmtTk(s.dayNum) + ' is in. ' +
-        (s.dayNum < 365 ? 'Tomorrow: Day ' + (s.dayNum+1) + ' — ' + fmtTk(s.dayNum+1) + '.' : '') + '</p>';
-    }
-    var catchBtn = s.unpaid.length > (s.todayUnpaid ? 1 : 0) || (s.dayNum > 365 && s.unpaid.length)
-      ? '<button class="btn secondary block" type="button" data-chcatch="1" style="margin-top:10px">' +
-        cat("cat-coin") + 'Catch up ' + s.unpaid.length + ' day(s) — ' + fmtTk(chSum(s.unpaid)) + '</button>' : "";
-    var cells = "";
-    for(var n = 1; n <= 365; n++){
-      var done = !!(s.ch.paid && s.ch.paid[n]);
-      var cls = done ? "done" : n === s.dayNum ? "today" : n < s.dayNum ? "missed" : "";
-      cells += '<button type="button" class="ch-cell ' + cls + '" data-chday="' + n +
-        '" title="Day ' + n + ' · ' + fmtTk(n) + ' · ' + esc(fmtDate(addDays(s.ch.startDate, n-1))) +
-        (done ? ' · paid' : '') + '" aria-label="Day ' + n + ', ' + fmtTk(n) +
-        (done ? ', paid' : n < s.dayNum ? ', missed' : n === s.dayNum ? ', today' : '') + '">' +
-        (done ? "✓" : n) + '</button>';
-    }
-    box.innerHTML =
-      '<div class="card">' + todayCard + catchBtn + '</div>' +
-      '<div class="card"><h3>' + cat("cat-chart") + 'Progress</h3>' +
-      '<div class="ch-bar"><i style="width:' + Math.min(100, s.pct) + '%"></i></div>' +
-      '<div class="ch-stats">' +
-      '<div class="mini-stat"><small>Days done</small><strong>' + s.doneCount + ' / 365</strong><span>' + s.pct + '% of total</span></div>' +
-      '<div class="mini-stat"><small>Saved so far</small><strong>' + fmtTk(s.saved) + '</strong><span>of ' + fmtTk(CH_TOTAL) + '</span></div>' +
-      '<div class="mini-stat"><small>Remaining</small><strong>' + fmtTk(s.remaining) + '</strong><span>' + (365 - s.doneCount) + ' day(s) left</span></div>' +
-      '<div class="mini-stat"><small>Finish date</small><strong style="font-size:1rem">' + esc(fmtDate(s.finishDate)) + '</strong><span>started ' + esc(fmtDate(s.ch.startDate)) + '</span></div>' +
-      '</div>' +
-      '<label class="f"><span>Deposit into account</span><select id="chAccountNow"></select></label>' +
-      '<button class="btn secondary small" type="button" data-chreset="1">Restart / reset challenge</button>' +
-      '</div>' +
-      '<div class="card"><h3>' + cat("cat-365") + '365 days</h3>' +
-      '<p class="hint" style="margin:0 0 10px">Green ✓ = paid · gold = today · red = missed (tap to pay it) · dim = coming.</p>' +
-      '<div class="ch-grid">' + cells + '</div></div>';
-    fillAccountSelect($("chAccountNow"), s.ch.accountId);
-  }
-
   /* ---------------- v3: reminder ---------------- */
   var reminderBridgeSig = "";
   function depositedToday(data){
@@ -2258,9 +2070,8 @@ function loadFirebase(){
     if(!state.data) return;
     var r = state.data.settings.reminder;
     var parts = (r.time || "21:00").split(":");
-    var cs = chStats(state.data);
-    var done = depositedToday(state.data) && !(cs && cs.todayUnpaid);
-    var sig = [r.enabled, r.time, done, todayStr(), cs && cs.todayUnpaid ? cs.dayNum : 0].join("|");
+    var done = depositedToday(state.data);
+    var sig = [r.enabled, r.time, done, todayStr()].join("|");
     if(sig === reminderBridgeSig) return;
     reminderBridgeSig = sig;
     if(window.MinuBankAndroid && typeof window.MinuBankAndroid.setReminder === "function"){
@@ -2273,13 +2084,6 @@ function loadFirebase(){
     var r = state.data.settings.reminder;
     var now = new Date(), parts = (r.time || "21:00").split(":");
     var past = now.getHours() * 60 + now.getMinutes() >= (+parts[0]) * 60 + (+parts[1]);
-    var cs = chStats(state.data);
-    if(cs && cs.todayUnpaid){
-      box.innerHTML = '<div class="opening-banner">' + cat("cat-365") +
-        "<span>365 Challenge: Day " + cs.dayNum + ", " + fmtTk(cs.dayNum) + " deposit pending</span>" +
-        '<button class="btn small" type="button" data-chpaytoday="1">Deposit ' + fmtTk(cs.dayNum) + '</button></div>';
-      return;
-    }
     box.innerHTML = (r.enabled && past && !depositedToday(state.data))
       ? '<div class="opening-banner">' + cat("cat-history") +
         "<span>Reminder: today's deposit is still pending</span>" +
@@ -2401,7 +2205,7 @@ function loadFirebase(){
   function renderDeferred(){
     deferredRenderHandle = null;
     if(!state.data) return;
-    renderDeposit(); renderHistory(); renderTarget(); renderChallenge(); renderSettings();
+    renderDeposit(); renderHistory(); renderTarget(); renderSettings();
     renderDashExtras(); renderReport();
   }
   function cancelDeferredRender(){
@@ -2538,11 +2342,6 @@ function loadFirebase(){
         saveChange(function(data){
           var before = data.deposits.length;
           data.deposits = data.deposits.filter(function(d){ return d.id !== id; });
-          if(data.challenge && data.challenge.paid){
-            Object.keys(data.challenge.paid).forEach(function(k){
-              if(data.challenge.paid[k] === id) delete data.challenge.paid[k];
-            });
-          }
           return data.deposits.length !== before;
         }, "MinuBank delete transaction " + fmtTk(x.amount) + " on " + x.date, "Transaction deleted")
         .catch(function(){});
@@ -2556,30 +2355,6 @@ function loadFirebase(){
     if(sc){
       var el = $(sc.getAttribute("data-scroll"));
       if(el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    var chToday = e.target.closest("[data-chpaytoday]");
-    if(chToday){ var cs1 = chStats(state.data); if(cs1 && cs1.todayUnpaid) payChallengeDays([cs1.dayNum]); return; }
-    var chCatch = e.target.closest("[data-chcatch]");
-    if(chCatch){ var cs2 = chStats(state.data); if(cs2) payChallengeDays(cs2.unpaid); return; }
-    var chDay = e.target.closest("[data-chday]");
-    if(chDay){
-      var dn = Number(chDay.getAttribute("data-chday")), cs3 = chStats(state.data);
-      if(cs3){
-        if(cs3.ch.paid && cs3.ch.paid[dn]) toast("Day " + dn + " already paid ✓", "cat-check");
-        else if(dn > cs3.dayNum) toast("Day " + dn + " comes on " + fmtDate(addDays(cs3.ch.startDate, dn-1)), "cat-idea");
-        else payChallengeDays([dn]);
-      }
-      return;
-    }
-    var chReset = e.target.closest("[data-chreset]");
-    if(chReset){
-      openModal({ icon: "cat-delete", title: "Restart 365 Challenge?", danger: true, confirmLabel: "Reset challenge",
-        body: "Day marks will be cleared so you can start again. Deposits already made stay in your balance and history.",
-        onConfirm: function(){
-          saveChange(function(data){ data.challenge = null; },
-            "MinuBank 365 Challenge reset", "365 Challenge reset").catch(function(){});
-        } });
       return;
     }
     var edit = e.target.closest("[data-edit]");
@@ -2627,24 +2402,6 @@ function loadFirebase(){
           }, "MinuBank delete account", "Account deleted").catch(function(){});
         } });
     }
-  });
-  document.addEventListener("submit", function(e){
-    if(e.target.id !== "challengeStartForm") return;
-    e.preventDefault();
-    var start = $("chStartDate").value || todayStr();
-    var acct = $("chAccount").value || MAIN_ACCT;
-    saveChange(function(data){
-      data.challenge = { startDate: start, accountId: acct, paid: {} };
-    }, "MinuBank 365 Challenge started " + start,
-       "365 Challenge started — Day 1 = ৳1").catch(function(){});
-  });
-  document.addEventListener("change", function(e){
-    if(e.target.id !== "chAccountNow") return;
-    var acct = e.target.value;
-    saveChange(function(data){
-      if(!data.challenge) return false;
-      data.challenge.accountId = acct;
-    }, "MinuBank 365 Challenge account", "Challenge account updated").catch(function(){});
   });
   $("dashDepositBtn").addEventListener("click", function(){
     $("depDate").value = todayStr(); $("depTime").value = nowTimeStr();
