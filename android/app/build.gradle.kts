@@ -19,15 +19,30 @@ android {
         applicationId = "com.akashrahman.minubank"
         minSdk = 23
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.2"
+        versionCode = 4
+        versionName = "2.3"
+    }
+
+    // Stable signing: the debug keystore is committed base64-encoded
+    // (android/debug.keystore.b64) and decoded here, so EVERY build is
+    // signed with the same key and updates install in place. This is a
+    // personal debug key (password "android"), not a Play release key.
+    signingConfigs {
+        getByName("debug") {
+            val ksFile = layout.buildDirectory.file("minubank-debug.keystore").get().asFile
+            ksFile.parentFile.mkdirs()
+            val b64 = rootProject.file("debug.keystore.b64").readText()
+            ksFile.writeBytes(java.util.Base64.getMimeDecoder().decode(b64))
+            storeFile = ksFile
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
     }
 
     buildTypes {
         debug {
-            // Stable debug signing: CI restores the same debug keystore
-            // on every build (see build-apk.yml), so updates install
-            // in place. The keystore itself is never committed.
         }
         release {
             signingConfig = signingConfigs.getByName("debug")
