@@ -60,6 +60,17 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Keep the web header and bottom nav clear of the phone's
+        // status/navigation bars (edge-to-edge would merge them).
+        val root = findViewById<android.view.View>(R.id.rootLayout)
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = insets.getInsets(
+                android.view.WindowInsets.Type.systemBars()
+            )
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
         webView = findViewById(R.id.webView)
         swipeRefresh = findViewById(R.id.swipeRefresh)
         loading = findViewById(R.id.loading)

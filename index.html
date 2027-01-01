@@ -58,16 +58,16 @@
     position:sticky;top:0;z-index:40;background:var(--bg);
     border-bottom:1px solid var(--line);
   }
-  .top-in{display:flex;align-items:center;gap:12px;padding:10px 0}
-  .logo-cat{width:52px;height:52px;flex:0 0 auto}
-  .brand h1{margin:0;font-size:1.55rem;font-weight:900;letter-spacing:-.02em;line-height:1}
+  .top-in{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
+  .logo-cat{width:44px;height:44px;flex:0 0 auto}
+  .brand{min-width:0}.brand h1{margin:0;font-size:1.35rem;white-space:nowrap;font-weight:900;letter-spacing:-.02em;line-height:1}
   .brand h1 .bank{color:var(--teal)}
-  .brand p{margin:2px 0 0;color:var(--muted);font-size:.86rem;font-weight:700;font-family:"Hind Siliguri","Nunito",sans-serif}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-family:"Hind Siliguri","Nunito",sans-serif}
   .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
   .sync-pill{
     display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
-    background:var(--card);border:1px solid var(--line);font-size:.82rem;font-weight:800;color:var(--muted);
-    max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:var(--card);border:1px solid var(--line);font-size:.74rem;font-weight:800;color:var(--muted);
+    max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .sync-dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:0 0 auto}
   .sync-pill.ok .sync-dot{background:var(--ok)}
