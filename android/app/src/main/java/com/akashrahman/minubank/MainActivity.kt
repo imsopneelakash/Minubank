@@ -60,6 +60,24 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Dark status/navigation bars to match the deep-green theme:
+        // light (white) bar icons on #04150d, never a white bar.
+        window.statusBarColor = android.graphics.Color.parseColor("#04150D")
+        window.navigationBarColor = android.graphics.Color.parseColor("#04150D")
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.insetsController?.setSystemBarsAppearance(
+                0,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility =
+                window.decorView.systemUiVisibility and
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv() and
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+        }
+
         // Keep the web header and bottom nav clear of the phone's
         // status/navigation bars (edge-to-edge would merge them).
         val root = findViewById<android.view.View>(R.id.rootLayout)

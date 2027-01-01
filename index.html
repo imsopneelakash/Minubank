@@ -11,282 +11,205 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="MinuBank" />
-<title>MinuBank — Daily Savings</title>
+<title>MinuBank — Personal Savings Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    color-scheme: dark;
-    --bg:#04150d; --bg2:#07231a; --card:#0a2a1e; --card2:#0d3325;
-    --ink:#f2fff7; --muted:#9fd8b8; --line:#1c5c40;
-    --teal:#22c55e; --teal-dark:#16a34a; --teal-soft:#0f3d29;
-    --coral:#22c55e; --coral-soft:#0f3d29; --amber:#fbbf24; --amber-soft:#3a2f10;
-    --pink:#f7a8b8; --cat:#ffb26b; --cat-dark:#e8893b;
-    --danger:#ef4444; --danger-soft:#3d1518; --ok:#4ade80;
-    --shadow:0 14px 34px rgba(0,0,0,.45);
-    --radius:20px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0; color:var(--ink);
-    background:radial-gradient(900px 480px at 85% -10%, rgba(34,197,94,.28), transparent 60%),radial-gradient(700px 420px at -10% 20%, rgba(22,163,74,.18), transparent 60%),linear-gradient(180deg,#062015,#04150d 55%);
-    font-family:"Nunito","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    -webkit-tap-highlight-color:transparent;
-  }
-  button,input,select,textarea{font:inherit;color:inherit}
-  button{cursor:pointer}
-  button,[role="button"],select,summary{min-height:2.75rem}
-  input:not([type="checkbox"],[type="radio"]){min-height:2.9rem}
-  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+  :root{color-scheme:dark;--bg:#04150d;--card:#07231a;--card2:#0a2e20;--ink:#f4fff8;--muted:#a7d8bc;--line:#175c3d;--green:#22c55e;--green2:#4ade80;--mint:#2ee6a8;--amber:#fbbf24;--danger:#ef4444;--cat:#ffb26b;--cat-dark:#e8893b;--pink:#f7a8b8;--teal:#22c55e;--radius:18px}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);font-family:"Nunito","Hind Siliguri",system-ui,sans-serif;background:radial-gradient(700px 380px at 90% -5%,rgba(34,197,94,.35),transparent 60%),radial-gradient(500px 300px at -10% 25%,rgba(22,163,74,.2),transparent 60%),linear-gradient(180deg,#062015,#04150d 50%);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-tap-highlight-color:transparent}
+  button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   .hidden{display:none!important}
-  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-  @media (min-width:1100px){.wrap{max-width:1060px}}
-
-  /* ---------- header ---------- */
-  header.top{
-    position:sticky;top:0;z-index:40;background:rgba(4,21,13,.92);backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  .logo-wallet{width:46px;height:46px;flex:0 0 auto;border:2px solid var(--teal);border-radius:14px;padding:6px;background:rgba(34,197,94,.12)}
-  .top-in{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
-  .logo-cat{width:44px;height:44px;flex:0 0 auto}
-  .brand{min-width:0}.brand h1{margin:0;font-size:1.35rem;white-space:nowrap;font-weight:900;letter-spacing:-.02em;line-height:1}
-  .brand h1 .bank{color:#2ee6a8}
-  .brand p{margin:2px 0 0;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-family:"Hind Siliguri","Nunito",sans-serif}
-  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
-  .sync-pill{
-    display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
-    background:var(--card);border:1px solid var(--line);font-size:.74rem;font-weight:800;color:var(--muted);
-    max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
-  .sync-dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:0 0 auto}
-  .sync-pill.ok .sync-dot{background:var(--ok)}
-  .sync-pill.err .sync-dot{background:var(--danger)}
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+  @media(min-width:900px){.wrap{max-width:560px}}
+  /* header — compact, fits 360px, tagline never truncated */
+  header.top{position:sticky;top:0;z-index:40;background:rgba(4,21,13,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(34,197,94,.25)}
+  .top-in{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
+  .logo-wallet{width:38px;height:38px;flex:0 0 auto;border:2px solid var(--green);border-radius:11px;padding:5px;background:rgba(34,197,94,.12)}
+  .brand{min-width:0;flex:0 1 auto}
+  .brand h1{margin:0;font-size:1.12rem;font-weight:900;line-height:1.05;white-space:nowrap}
+  .brand h1 .bank{color:var(--mint)}
+  .brand p{margin:1px 0 0;color:var(--muted);font-size:.64rem;font-weight:800;white-space:nowrap}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .sync-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.68rem;font-weight:800;color:var(--muted);white-space:nowrap}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+  .sync-pill.ok .sync-dot{background:var(--green2)}.sync-pill.err .sync-dot{background:var(--danger)}
   .sync-pill.busy .sync-dot{background:var(--amber);animation:pulse 1s infinite alternate}
   @keyframes pulse{from{opacity:.35}to{opacity:1}}
-  @media (prefers-reduced-motion: reduce){.sync-pill.busy .sync-dot{animation:none}html{scroll-behavior:auto}}
-  .icon-btn{
-    width:44px;height:44px;border-radius:14px;border:1px solid var(--line);
-    background:var(--card);display:grid;place-items:center;padding:6px;
-  }
-  .icon-btn svg{width:30px;height:30px}
-
-  /* ---------- nav ---------- */
-  nav.tabs{
-    position:fixed;left:0;right:0;bottom:0;z-index:50;
-    background:rgba(6,32,21,.97);border-top:1px solid var(--line);
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  nav.tabs .tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:1120px;margin:0 auto}
-  nav.tabs button{
-    background:none;border:none;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;
-    font-size:.74rem;font-weight:800;color:var(--muted);border-radius:0;min-height:60px;
-  }
-  nav.tabs button svg{width:34px;height:34px}
-  nav.tabs button.active{color:#4ade80}
-  nav.tabs button.active .tab-cat{background:rgba(34,197,94,.18)}
-  .tab-cat{border-radius:14px;padding:2px 10px;display:grid;place-items:center}
-  @media (min-width:860px){
-    nav.tabs{position:sticky;top:73px;bottom:auto;border-top:none;border-bottom:1px solid var(--line);padding-bottom:0}
-    nav.tabs .tabs-in{display:flex;gap:6px;padding:8px 16px}
-    nav.tabs button{flex-direction:row;gap:8px;padding:6px 16px 6px 8px;border-radius:999px;min-height:48px;font-size:.95rem}
-    nav.tabs button svg{width:32px;height:32px}
-    nav.tabs button.active{background:var(--teal-soft)}
-    nav.tabs button.active .tab-cat{background:transparent}
-  }
-  main{padding:20px 0 120px}
-  @media (min-width:860px){main{padding-bottom:48px}}
-  .view{display:none}
-  .view.active{display:block;animation:fade .18s ease}
+  .icon-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--green);background:var(--card);display:grid;place-items:center;padding:4px}
+  .icon-btn svg{width:26px;height:26px}
+  /* bottom nav — poster style */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(4,21,13,.98);border-top:1px solid rgba(34,197,94,.3);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  nav.tabs .tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:520px;margin:0 auto}
+  nav.tabs button{background:none;border:none;padding:6px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:.7rem;font-weight:800;color:var(--muted);min-height:58px}
+  nav.tabs button svg{width:30px;height:30px}
+  nav.tabs button.active{color:var(--green2)}
+  nav.tabs button.active .tab-cat{background:rgba(34,197,94,.2)}
+  .tab-cat{border-radius:12px;padding:1px 12px;display:grid;place-items:center}
+  main{padding:14px 0 110px}
+  .view{display:none}.view.active{display:block;animation:fade .18s ease}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion: reduce){.view.active{animation:none}}
-  h2.view-title{margin:2px 0 4px;font-size:1.5rem;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
-  h2.view-title svg{width:42px;height:42px}
-  .view-sub{margin:0 0 18px;color:var(--muted);font-weight:700}
-
-  /* ---------- cards & forms ---------- */
-  .card{background:linear-gradient(160deg,rgba(34,197,94,.14),rgba(10,42,30,.92) 45%);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-  .card h3{margin:0 0 6px;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:9px}
-  .card h3 svg{width:34px;height:34px;flex:0 0 auto}
-  .card .hint{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:.92rem;line-height:1.5}
-  .grid{display:grid;gap:16px}
-  @media (min-width:860px){.grid.cols-2{grid-template-columns:1fr 1fr}.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
-  label.f{display:block;font-weight:800;font-size:.9rem;margin:0 0 14px}
+  .screen-title{text-align:center;margin:2px 0 14px;font-size:1.05rem;font-weight:900}
+  .card{background:linear-gradient(165deg,rgba(34,197,94,.13),rgba(7,35,26,.95) 50%);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+  .card h3{margin:0 0 6px;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px}
+  .card h3 svg{width:30px;height:30px;flex:0 0 auto}
+  .hint{color:var(--muted);font-weight:600;font-size:.88rem;line-height:1.5}
+  .grid{display:grid;gap:12px}
+  label.f{display:block;font-weight:800;font-size:.85rem;margin:0 0 12px}
   label.f span{display:block;margin-bottom:6px}
-  label.f small{display:block;margin-top:6px;color:var(--muted);font-weight:600;line-height:1.45}
-  input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
-    width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:rgba(4,21,13,.65);color:#fff;
-    font-weight:700;font-size:1rem;
-  }
-  input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--teal-soft)}
-  .row{display:grid;gap:14px}
-  @media (min-width:560px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    border:none;border-radius:16px;padding:13px 22px;font-weight:900;font-size:1rem;
-    background:linear-gradient(135deg,#4ade80,#22c55e 55%,#16a34a);color:#04150d;min-height:52px;text-decoration:none;box-shadow:0 8px 22px rgba(34,197,94,.35);
-  }
-  .btn svg{width:30px;height:30px}
-  .btn:hover{filter:brightness(1.07)}
-  .btn:disabled{opacity:.55;cursor:wait}
-  .btn.secondary{background:rgba(4,21,13,.7);color:#d9ffe6;border:1.5px solid var(--line)}
-  .btn.secondary:hover{background:var(--teal-soft)}
-  .btn.coral{background:linear-gradient(135deg,#4ade80,#22c55e 55%,#16a34a);color:#04150d}
-  .btn.danger{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;border:none}
-  .btn.block{width:100%}
-  .btn.small{min-height:44px;padding:8px 16px;font-size:.92rem;border-radius:13px}
-  .btn.small svg{width:24px;height:24px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
-  .chips button{
-    border:1.5px solid var(--line);background:rgba(4,21,13,.7);border-radius:999px;
-    padding:8px 16px;font-weight:900;min-height:42px;color:var(--ink);
-  }
-  .chips button:hover{border-color:var(--teal);color:#4ade80}
-  .check{display:flex;gap:11px;align-items:flex-start;font-weight:700;line-height:1.45;padding:8px 0;cursor:pointer}
-  .check input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--teal)}
-  .check small{display:block;color:var(--muted);font-weight:600}
-  .alert{border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.55;margin:0 0 16px;display:flex;gap:12px;align-items:flex-start}
-  .alert svg{width:38px;height:38px;flex:0 0 auto}
-  .alert.warn{background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(58,47,16,.9));border:1px solid var(--amber)}
-  .alert.err{background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger)}
-  .alert.info{background:var(--teal-soft);border:1px solid var(--teal)}
-  .alert p{margin:0}
-  .alert .btn{margin-top:10px}
-
-  /* ---------- login ---------- */
-  .google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
-    background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:999px;
-    padding:14px 20px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;
-    box-shadow:0 2px 8px rgba(23,51,44,.10)}
-  .google-btn:hover{background:#f8fafd}
-  .google-btn:disabled{opacity:.55;cursor:wait}
-  .google-btn svg{width:22px;height:22px;flex:none}
-  .user-chip{display:flex;align-items:center;gap:12px}
-  .user-chip img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--teal)}
-  .user-chip .uc-name{font-weight:900}
-  .user-chip .uc-mail{color:var(--muted);font-size:14px;word-break:break-all}
-
-  .connect-grid{display:grid;gap:18px;align-items:start}
-  @media (min-width:920px){.connect-grid{grid-template-columns:1.05fr .95fr}}
-  .hero-cat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px 0}
-  .hero-cat .big-cat{width:min(240px,62vw);height:auto}
-  .hero-cat h2{margin:6px 0 6px;font-size:1.7rem;font-weight:900;letter-spacing:-.02em;line-height:1.2}
-  .hero-cat p{margin:0;color:var(--muted);font-weight:700;line-height:1.6;max-width:46ch}
-  .steps{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px;text-align:left;width:100%}
-  .steps li{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(160deg,rgba(34,197,94,.12),rgba(10,42,30,.92));border:1px solid var(--line);border-radius:16px;padding:13px 15px;font-weight:700;line-height:1.55}
-  .steps li svg{width:40px;height:40px;flex:0 0 auto}
-  .steps b{color:var(--teal)}
-  .steps code{background:var(--teal-soft);padding:1px 7px;border-radius:7px;font-family:ui-monospace,monospace;font-size:.92em;white-space:nowrap}
-
-  /* ---------- dashboard ---------- */
-  .balance-card{
-    background:linear-gradient(150deg,#12805c,#0a5c3f 45%,#063d2a);color:#eafff8;border:1px solid #22c55e;position:relative;overflow:hidden;
-  }
-  .bc-wallet{position:absolute;right:16px;top:14px;width:74px;height:74px;opacity:.95}
-  .greeting{margin:2px 0 2px;font-size:1.35rem;font-weight:900}
-  .greeting-sub{margin:0 0 14px;color:var(--muted);font-weight:700}
-  .dash-actions{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-top:16px}
-  .balance-card .paws{position:absolute;inset:0;opacity:.13;pointer-events:none}
-  .balance-card .bc-in{position:relative}
-  .balance-card .bc-label{font-weight:800;opacity:.85;display:flex;align-items:center;gap:9px;font-size:.95rem}
-  .balance-card .bc-label svg{width:38px;height:38px}
-  .balance-big{font-size:clamp(2.3rem,8vw,3.4rem);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:4px 0 16px;word-break:break-word}
-  .equation{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;background:rgba(4,21,13,.45);border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:14px}
-  .equation .eq{text-align:center;min-width:0}
-  .equation .eq small{display:block;font-weight:800;opacity:.8;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
-  .equation .eq strong{display:block;font-size:clamp(.98rem,3.6vw,1.3rem);font-weight:900;word-break:break-word}
-  .equation .op{font-size:1.4rem;font-weight:900;opacity:.85}
-  .stat{text-align:left}
-  .stat .s-label{color:var(--muted);font-weight:800;font-size:.86rem;display:flex;align-items:center;gap:8px}
-  .stat .s-label svg{width:32px;height:32px}
-  .stat .s-value{font-size:1.65rem;font-weight:900;margin-top:4px;word-break:break-word}
-  .stat .s-note{color:var(--muted);font-weight:700;font-size:.88rem;margin-top:2px}
-  .progress{height:16px;border-radius:999px;background:rgba(4,21,13,.7);border:1px solid var(--line);overflow:hidden;margin:12px 0 8px}
-  .progress > div{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:999px;transition:width .4s ease;min-width:0}
-  @media (prefers-reduced-motion: reduce){.progress>div{transition:none}}
-  .chart{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px}
-  .chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
-  .chart .bar-val{font-size:.72rem;font-weight:900;color:var(--muted);white-space:nowrap}
-  .chart .bar{width:min(38px,80%);border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#4ade80,#16a34a);min-height:4px}
-  .chart .bar.zero{background:var(--line)}
-  .chart .bar.today{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
-  .chart .bar-day{font-size:.76rem;font-weight:800;color:var(--muted)}
-  .empty{text-align:center;padding:22px 10px;color:var(--muted);font-weight:700;line-height:1.6}
-  .empty svg{width:84px;height:84px;margin-bottom:6px}
-  .empty p{margin:0 0 14px}
-
-  /* ---------- lists ---------- */
-  .dep-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-  .dep{
-    display:flex;gap:13px;align-items:center;background:rgba(4,21,13,.55);
-    border:1px solid var(--line);border-radius:16px;padding:12px 14px;
-  }
-  .dep > svg{width:46px;height:46px;flex:0 0 auto}
+  input[type=text],input[type=number],input[type=date],input[type=time],select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;background:rgba(4,21,13,.7);color:#fff;font-weight:700;font-size:1rem;min-height:48px;color-scheme:dark}
+  input:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+  .row{display:grid;gap:12px}.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:420px){.row.three{grid-template-columns:1fr 1fr}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;padding:12px 18px;font-weight:900;font-size:.98rem;background:linear-gradient(135deg,#4ade80,#22c55e 55%,#16a34a);color:#04150d;min-height:50px;box-shadow:0 8px 20px rgba(34,197,94,.35);white-space:nowrap}
+  .btn svg{width:24px;height:24px;flex:0 0 auto}
+  .btn.secondary{background:rgba(4,21,13,.75);color:#eafff2;border:1.5px solid var(--line);box-shadow:none}
+  .btn.danger{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;box-shadow:0 8px 20px rgba(220,38,38,.3)}
+  .btn.block{width:100%}.btn.small{min-height:42px;padding:8px 14px;font-size:.88rem;border-radius:12px}
+  .btn:disabled{opacity:.55}
+  .chips{display:flex;gap:8px;margin:-2px 0 14px}
+  .chips button{flex:1;border:1.5px solid var(--line);background:rgba(4,21,13,.7);border-radius:999px;padding:8px 6px;font-weight:900;min-height:40px}
+  .chips button:active{border-color:var(--green);color:var(--green2)}
+  .alert{border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.5;margin:0 0 12px;display:flex;gap:10px;align-items:center}
+  .alert svg{width:34px;height:34px;flex:0 0 auto}.alert p{margin:0}
+  .alert.warn{background:rgba(251,191,36,.12);border:1px solid var(--amber)}
+  .alert.err{background:rgba(239,68,68,.14);border:1px solid var(--danger);color:#fca5a5}
+  .alert.info{background:rgba(34,197,94,.13);border:1px solid var(--green)}
+  /* login */
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:#fff;color:#1f1f1f;border:none;border-radius:999px;padding:14px 20px;font-weight:800;font-size:16px;min-height:52px}
+  .google-btn svg{width:22px;height:22px;flex:none}.google-btn:disabled{opacity:.55}
+  .hero-cat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 4px 0}
+  .hero-cat .big-cat{width:min(210px,58vw);height:auto}
+  .hero-cat h2{margin:8px 0 6px;font-size:1.65rem;font-weight:900;line-height:1.2}
+  .hero-cat p{margin:0;color:var(--muted);font-weight:700;line-height:1.6}
+  .steps{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;text-align:left;width:100%}
+  .steps li{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 14px;font-weight:700;line-height:1.5;font-size:.92rem}
+  .steps li svg{width:36px;height:36px;flex:0 0 auto}.steps b{color:var(--green2)}
+  /* dashboard — poster */
+  .greeting{margin:2px 0 1px;font-size:1.22rem;font-weight:900}
+  .greeting-sub{margin:0 0 12px;color:var(--muted);font-weight:700;font-size:.9rem}
+  .opening-banner{display:flex;align-items:center;gap:10px;background:rgba(251,191,36,.12);border:1px solid var(--amber);border-radius:14px;padding:9px 12px;margin:0 0 12px;font-weight:800;font-size:.86rem}
+  .opening-banner svg{width:30px;height:30px;flex:0 0 auto}
+  .opening-banner .btn{margin-left:auto;flex:0 0 auto}
+  .balance-card{background:linear-gradient(150deg,#159a63,#0a6b45 48%,#06402a);border:1px solid #2ee6a8;position:relative;overflow:hidden;padding:16px}
+  .bc-wallet{position:absolute;right:14px;top:16px;width:76px;height:76px}
+  .bc-label{font-weight:800;font-size:.92rem;opacity:.92}
+  .balance-big{font-size:2.15rem;font-weight:900;line-height:1.15;margin:2px 0 0}
+  .bc-today{color:#a7f3c9;font-weight:900;font-size:.88rem;margin:2px 0 14px}
+  .equation{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:rgba(4,21,13,.42);border:1px solid rgba(74,222,128,.35);border-radius:14px;padding:11px 8px;text-align:center}
+  .equation small{display:block;font-weight:800;opacity:.85;font-size:.72rem}
+  .equation strong{display:block;font-size:1rem;font-weight:900;margin-top:2px;word-break:break-word}
+  .dash-actions{display:grid;grid-template-columns:1.25fr .85fr;gap:10px}
+  .month-card{display:flex;align-items:center;gap:12px}
+  .month-card .m-main{flex:1;min-width:0}
+  .month-card .m-label{font-weight:900;font-size:.95rem}
+  .month-card .m-value{font-size:1.5rem;font-weight:900;margin-top:2px}
+  .month-card .m-note{color:var(--green2);font-weight:800;font-size:.82rem}
+  .mini-bars{display:flex;align-items:flex-end;gap:5px;height:56px;flex:0 0 auto}
+  .mini-bars .mb{width:11px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#4ade80,#16a34a);min-height:5px}
+  .mini-bars .mb.zero{background:rgba(74,222,128,.25)}
+  .mini-bars .mb.today{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+  .target-mini{display:flex;align-items:center;gap:16px}
+  .ring-wrap{position:relative;width:104px;height:104px;flex:0 0 auto}
+  .ring-wrap svg{width:104px;height:104px;transform:rotate(-90deg)}
+  .ring-pct{position:absolute;inset:0;display:grid;place-items:center;font-size:1.35rem;font-weight:900}
+  .ring-wrap.big{width:168px;height:168px;margin:6px auto}
+  .ring-wrap.big svg{width:168px;height:168px}
+  .ring-wrap.big .ring-pct{font-size:2.2rem}
+  .tm-amt{font-size:1.35rem;font-weight:900}
+  .tm-sub{color:var(--muted);font-weight:700;font-size:.86rem;margin:2px 0}
+  .view-details{background:none;border:none;color:var(--green2);font-weight:900;padding:6px 0;font-size:.9rem}
+  .chips-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mini-stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 14px}
+  .mini-stat small{color:var(--muted);font-weight:800;font-size:.76rem;text-transform:uppercase;letter-spacing:.03em}
+  .mini-stat strong{display:block;font-size:1.2rem;font-weight:900;margin-top:2px}
+  .mini-stat span{color:var(--muted);font-weight:700;font-size:.8rem}
+  /* deposit */
+  .bank-hero{text-align:center;margin:0 0 6px}
+  .bank-hero svg{width:150px;height:100px}
+  .bank-hero div{font-weight:900;font-size:1rem}
+  .amt-input{font-size:1.5rem!important;font-weight:900!important;padding:14px!important}
+  /* history */
+  .filter-pills{display:flex;gap:8px;margin:0 0 12px}
+  .filter-pills button{flex:0 0 auto;border:1.5px solid var(--line);background:rgba(4,21,13,.7);border-radius:999px;padding:8px 18px;font-weight:900;min-height:40px}
+  .filter-pills button.active{background:linear-gradient(135deg,#4ade80,#22c55e);color:#04150d;border-color:transparent}
+  .hist-totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+  .hist-total{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px;text-align:center}
+  .hist-total svg{width:30px;height:30px}
+  .hist-total small{display:block;color:var(--muted);font-weight:800;font-size:.78rem;margin-top:2px}
+  .hist-total strong{display:block;font-size:1.25rem;font-weight:900;margin-top:2px}
+  .dep-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .dep{display:flex;gap:11px;align-items:center;background:rgba(4,21,13,.55);border:1px solid var(--line);border-radius:15px;padding:11px 12px}
+  .dep>svg{width:42px;height:42px;flex:0 0 auto}
   .dep .d-main{flex:1;min-width:0}
-  .dep .d-amt{font-weight:900;font-size:1.12rem;color:#4ade80}
-  .dep .d-meta{color:var(--muted);font-weight:700;font-size:.87rem;line-height:1.45;word-break:break-word}
-  .dep .d-bal{text-align:right;flex:0 0 auto}
-  .dep .d-bal small{display:block;color:var(--muted);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
-  .dep .d-bal strong{font-weight:900}
-  .dep .d-actions{display:flex;gap:6px;flex:0 0 auto}
-  .mini-btn{
-    width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);
-    display:grid;place-items:center;padding:5px;font-size:1rem;
-  }
-  .mini-btn svg{width:28px;height:28px}
-  @media (max-width:560px){
-    .dep{flex-wrap:wrap}
-    .dep .d-bal{order:3;width:100%;text-align:left;display:flex;gap:8px;align-items:baseline;padding-left:59px}
-  }
-  .ideas{list-style:none;margin:0;padding:0;display:grid;gap:11px}
-  .ideas li{display:flex;gap:12px;align-items:flex-start;font-weight:700;line-height:1.6;background:linear-gradient(160deg,rgba(34,197,94,.16),rgba(4,21,13,.6));border:1px solid var(--line);border-radius:15px;padding:12px 14px}
-  .ideas li svg{width:38px;height:38px;flex:0 0 auto}
-  .ideas strong{color:var(--teal)}
-  .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-  @media (min-width:760px){.kv{grid-template-columns:repeat(4,1fr)}}
-  .kv .cell{background:rgba(4,21,13,.55);border:1px solid var(--line);border-radius:15px;padding:13px 14px}
-  .kv small{display:block;color:var(--muted);font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-  .kv strong{display:block;font-size:1.28rem;font-weight:900;margin-top:3px;word-break:break-word}
-  .pace{font-weight:900}
-  .pace.ahead{color:var(--ok)} .pace.behind{color:var(--coral)}
-
-  /* ---------- modal & toast ---------- */
-  .modal-back{
-    position:fixed;inset:0;background:rgba(8,30,25,.55);z-index:80;
-    display:grid;place-items:end center;padding:14px;
-    padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  @media (min-width:700px){.modal-back{place-items:center}}
-  .modal{background:linear-gradient(165deg,#0d3325,#062015);border:1px solid var(--line);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
-  .modal h3{margin:0 0 8px;font-size:1.25rem;font-weight:900;display:flex;gap:10px;align-items:center}
-  .modal h3 svg{width:42px;height:42px}
-  .modal p{color:var(--muted);font-weight:700;line-height:1.6}
-  .modal .m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-  .modal .m-actions .btn{flex:1}
-  #toast{
-    position:fixed;left:50%;transform:translate(-50%,20px);z-index:90;
-    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:#0d3325;color:#eafff8;border:1px solid var(--teal);font-weight:800;border-radius:999px;
-    padding:12px 20px;opacity:0;pointer-events:none;transition:.25s ease;
-    max-width:min(92vw,560px);text-align:center;line-height:1.45;box-shadow:var(--shadow);
-    display:flex;gap:9px;align-items:center;
-  }
-  #toast svg{width:30px;height:30px;flex:0 0 auto}
+  .dep .d-date{font-weight:900;font-size:.92rem}
+  .dep .d-meta{color:var(--muted);font-weight:700;font-size:.8rem;line-height:1.4;word-break:break-word}
+  .dep .d-right{text-align:right;flex:0 0 auto}
+  .dep .d-amt{font-weight:900;color:var(--green2);font-size:1.02rem}
+  .dep .d-bal{color:var(--muted);font-weight:800;font-size:.8rem}
+  .dep .d-actions{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+  .mini-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:4px}
+  .mini-btn svg{width:24px;height:24px}
+  .empty{text-align:center;padding:20px 10px;color:var(--muted);font-weight:700;line-height:1.6}
+  .empty svg{width:78px;height:78px}.empty p{margin:4px 0 12px}
+  /* target */
+  .goal-card{display:flex;align-items:center;gap:14px}
+  .goal-card svg.goal-art{width:72px;height:72px;flex:0 0 auto}
+  .goal-card small{color:var(--muted);font-weight:800}
+  .goal-card .g-amt{font-size:1.7rem;font-weight:900;line-height:1.15}
+  .goal-card .g-active{color:var(--green2);font-weight:900;font-size:.85rem}
+  .saved-row{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:4px 0 14px}
+  .saved-row strong{display:block;font-size:1.25rem;font-weight:900}
+  .saved-row small{color:var(--muted);font-weight:800}
+  .info-rows{display:grid;gap:10px;margin:0 0 12px}
+  .info-row{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px}
+  .info-row svg{width:36px;height:36px;flex:0 0 auto}
+  .info-row small{display:block;color:var(--muted);font-weight:800;font-size:.8rem}
+  .info-row strong{font-size:1.15rem;font-weight:900}
+  .smart{background:linear-gradient(160deg,rgba(34,197,94,.22),rgba(7,35,26,.95));border:1px solid var(--green);border-radius:15px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-weight:700;line-height:1.55;font-size:.92rem}
+  .smart svg{width:36px;height:36px;flex:0 0 auto}
+  .smart b{color:var(--amber)}
+  .ideas{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .ideas li{display:flex;gap:11px;align-items:flex-start;font-weight:700;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:.92rem}
+  .ideas li svg{width:34px;height:34px;flex:0 0 auto}.ideas strong{color:var(--green2)}
+  .progress{height:13px;border-radius:999px;background:rgba(4,21,13,.7);border:1px solid var(--line);overflow:hidden;margin:10px 0 6px}
+  .progress>div{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:999px}
+  /* settings */
+  .profile-card{display:flex;align-items:center;gap:13px}
+  .profile-card .p-ava{width:62px;height:62px;border-radius:50%;border:2px solid var(--green);overflow:hidden;flex:0 0 auto;display:grid;place-items:center;background:var(--card2)}
+  .profile-card .p-ava svg{width:56px;height:56px}
+  .profile-card .p-ava img{width:100%;height:100%;object-fit:cover}
+  .profile-card .p-name{font-weight:900;font-size:1.08rem}
+  .profile-card .p-sub{color:var(--muted);font-weight:700;font-size:.82rem}
+  .pro-pill{display:inline-block;background:linear-gradient(135deg,#4ade80,#22c55e);color:#04150d;font-weight:900;font-size:.72rem;border-radius:999px;padding:2px 10px;margin-top:4px}
+  .menu{display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px}
+  .menu button,.menu .menu-static{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid rgba(23,92,61,.5);padding:13px 10px;font-weight:800;font-size:.95rem;min-height:54px}
+  .menu button:last-child,.menu .menu-static:last-child{border-bottom:none}
+  .menu svg{width:30px;height:30px;flex:0 0 auto}
+  .menu .m-sub{display:block;color:var(--muted);font-size:.76rem;font-weight:700}
+  .menu .m-arrow{margin-left:auto;color:var(--muted);font-weight:900}
+  .menu .m-val{margin-left:auto;color:var(--muted);font-weight:800;font-size:.85rem}
+  /* modal/toast */
+  .modal-back{position:fixed;inset:0;background:rgba(2,12,7,.7);z-index:80;display:grid;place-items:end center;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  @media(min-width:700px){.modal-back{place-items:center}}
+  .modal{background:linear-gradient(165deg,#0d3325,#062015);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 8px;font-size:1.15rem;font-weight:900;display:flex;gap:9px;align-items:center}
+  .modal h3 svg{width:38px;height:38px}.modal p{color:var(--muted);font-weight:700;line-height:1.6}
+  .modal .m-actions{display:flex;gap:10px;margin-top:16px}.modal .m-actions .btn{flex:1}
+  #toast{position:fixed;left:50%;transform:translate(-50%,20px);z-index:90;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#0d3325;color:#eafff8;border:1px solid var(--green);font-weight:800;border-radius:999px;padding:11px 18px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;display:flex;gap:8px;align-items:center}
+  #toast svg{width:28px;height:28px;flex:0 0 auto}
   #toast.show{opacity:1;transform:translate(-50%,0)}
-  @media (min-width:860px){#toast{bottom:28px}}
   .loading{text-align:center;padding:70px 16px;color:var(--muted);font-weight:800}
-  .loading svg{width:110px;height:110px;animation:bob 1s ease-in-out infinite alternate}
+  .loading svg{width:104px;height:104px;animation:bob 1s ease-in-out infinite alternate}
   @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-9px)}}
-  @media (prefers-reduced-motion: reduce){.loading svg{animation:none}}
-  footer{color:var(--muted);font-weight:700;font-size:.87rem;text-align:center;padding:8px 16px 26px;line-height:1.6}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+  footer{color:var(--muted);font-weight:700;font-size:.82rem;text-align:center;padding:6px 16px 24px}
+  .user-chip{display:flex;align-items:center;gap:12px}
+  .user-chip img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}
+  .user-chip .uc-name{font-weight:900}.user-chip .uc-mail{color:var(--muted);font-size:13px;word-break:break-all}
 </style>
 </head>
 <body>
-
 <!-- ======== CAT ICON SET (every icon is a cat) ======== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -411,7 +334,24 @@
     <circle cx="32" cy="3.4" r="3.2" fill="var(--amber)"/>
     <path d="M27.6 10.5 h8.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
   </symbol>
+  <symbol id="bank-art" viewBox="0 0 120 80">
+    <path d="M14 66 C6 52 10 38 22 30 C20 44 24 54 30 62 Z" fill="#16a34a"/>
+    <path d="M106 66 C114 52 110 38 98 30 C100 44 96 54 90 62 Z" fill="#16a34a"/>
+    <path d="M60 8 L104 30 H16 Z" fill="#dbeafe"/>
+    <path d="M60 8 L104 30 H16 Z" fill="none" stroke="#93c5fd" stroke-width="2"/>
+    <circle cx="60" cy="22" r="5" fill="#04150d"/>
+    <rect x="20" y="34" width="80" height="5" rx="2" fill="#bfdbfe"/>
+    <g fill="#e0f2fe"><rect x="26" y="42" width="7" height="24" rx="2"/><rect x="42" y="42" width="7" height="24" rx="2"/><rect x="56" y="42" width="7" height="24" rx="2"/><rect x="71" y="42" width="7" height="24" rx="2"/><rect x="86" y="42" width="7" height="24" rx="2"/></g>
+    <rect x="16" y="68" width="88" height="6" rx="3" fill="#93c5fd"/>
+  </symbol>
+  <symbol id="target-art" viewBox="0 0 64 64">
+    <circle cx="30" cy="34" r="24" fill="#fff"/><circle cx="30" cy="34" r="24" fill="none" stroke="#e5e7eb"/>
+    <circle cx="30" cy="34" r="17" fill="#ef4444"/><circle cx="30" cy="34" r="10" fill="#fff"/><circle cx="30" cy="34" r="4.5" fill="#ef4444"/>
+    <path d="M34 30 L56 8" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M56 8 l-9 1 M56 8 l-1 9" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
 </svg>
+
 
 <header class="top">
   <div class="wrap top-in">
@@ -421,7 +361,7 @@
       <p>Save Today, Secure Tomorrow</p>
     </div>
     <div class="top-right">
-      <span class="sync-pill hidden" id="syncPill"><span class="sync-dot"></span><span id="syncText">Not connected</span></span>
+      <span class="sync-pill hidden" id="syncPill"><span class="sync-dot"></span><span id="syncText">…</span></span>
       <button class="icon-btn hidden" id="refreshBtn" type="button" aria-label="Sync now" title="Sync now">
         <svg aria-hidden="true"><use href="#cat-sync"/></svg>
       </button>
@@ -429,41 +369,36 @@
   </div>
 </header>
 
-<!-- ============ LOGIN SCREEN ============ -->
 <section id="connectScreen" class="wrap">
-  <main style="padding-top:22px">
-    <div class="connect-grid">
-      <div class="hero-cat">
-        <svg class="big-cat" viewBox="0 0 64 64" role="img" aria-label="Minu the cat holding a coin"><use href="#cat-logo"/></svg>
-        <h2>Save Today,<br>Secure Tomorrow</h2>
-        <p>Your deposits, balance and target are saved to your own account — so the same savings show up on your phone, computer, everywhere. Sign in once on each device.</p>
-        <ol class="steps">
-          <li><svg aria-hidden="true"><use href="#cat-lock"/></svg><span><b>Private by design:</b> only your Google account can read or change your savings. Nobody else — not even another MinuBank user — can see them.</span></li>
-          <li><svg aria-hidden="true"><use href="#cat-sync"/></svg><span><b>Synced everywhere:</b> add a deposit on your phone and it appears on your computer right away, with previous balance + today's deposit = new balance.</span></li>
-          <li><svg aria-hidden="true"><use href="#cat-target"/></svg><span><b>Targets that keep up:</b> set an amount and a number of days — Minu updates what remains, the days left and what to save per day, every day.</span></li>
-        </ol>
-      </div>
-
-      <div class="card">
-        <h3><svg aria-hidden="true"><use href="#cat-logo"/></svg>Welcome to MinuBank</h3>
-        <p class="hint">Sign in to see your savings. New here? Signing in creates your blank account — Minu starts from zero and you set your opening balance yourself.</p>
-        <div id="connectError"></div>
-        <button class="google-btn" type="button" id="googleSignInBtn">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-          Continue with Google
+  <main style="padding-top:16px">
+    <div class="hero-cat">
+      <svg class="big-cat" viewBox="0 0 64 64" role="img" aria-label="Minu the cat holding a coin"><use href="#cat-logo"/></svg>
+      <h2>Save Today,<br>Secure Tomorrow</h2>
+      <p>MinuBank — Personal Savings Tracker. Your deposits, balance and target stay in your own account, synced on every device.</p>
+      <ol class="steps">
+        <li><svg aria-hidden="true"><use href="#cat-lock"/></svg><span><b>Private by design:</b> only your Google account can read or change your savings.</span></li>
+        <li><svg aria-hidden="true"><use href="#cat-sync"/></svg><span><b>Synced everywhere:</b> previous balance + today's deposit = new balance, on phone and computer.</span></li>
+        <li><svg aria-hidden="true"><use href="#cat-target"/></svg><span><b>Targets that keep up:</b> what's left, days left and per-day amount, updated daily.</span></li>
+      </ol>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><svg aria-hidden="true"><use href="#cat-logo"/></svg>Welcome to MinuBank</h3>
+      <p class="hint" style="margin:0 0 14px">Sign in to see your savings. New here? Signing in creates your blank account — you set your opening balance yourself.</p>
+      <div id="connectError"></div>
+      <button class="google-btn" type="button" id="googleSignInBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Continue with Google
+      </button>
+      <div style="margin-top:12px">
+        <button class="btn secondary block" type="button" id="previewBtn">
+          <svg aria-hidden="true"><use href="#cat-home"/></svg>Preview without signing in
         </button>
-        <div style="margin-top:14px;display:grid;gap:10px">
-          <button class="btn secondary block" type="button" id="previewBtn">
-            <svg aria-hidden="true"><use href="#cat-home"/></svg>Preview without signing in
-          </button>
-        </div>
-        <p class="hint" style="margin:14px 0 0">Preview starts blank and keeps nothing after you close the page — sign in to save for real.</p>
       </div>
+      <p class="hint" style="margin:12px 0 0">Preview starts blank and keeps nothing after you close the page.</p>
     </div>
   </main>
 </section>
 
-<!-- ============ LOADING ============ -->
 <section id="loadingScreen" class="wrap hidden">
   <div class="loading">
     <svg aria-hidden="true"><use href="#cat-sync"/></svg>
@@ -471,7 +406,6 @@
   </div>
 </section>
 
-<!-- ============ APP ============ -->
 <div id="appScreen" class="hidden">
   <nav class="tabs" aria-label="MinuBank modules">
     <div class="tabs-in">
@@ -487,212 +421,238 @@
     <div id="previewBanner" class="alert warn hidden">
       <svg aria-hidden="true"><use href="#cat-sleep"/></svg>
       <div>
-        <p><b>Preview mode.</b> Nothing here is saved — entries disappear when you close the page. Sign in with Google to keep and sync your savings.</p>
-        <button class="btn small" type="button" id="bannerConnectBtn"><svg aria-hidden="true"><use href="#cat-sync"/></svg>Sign in</button>
+        <p><b>Preview mode.</b> Nothing here is saved — sign in with Google to keep and sync your savings.</p>
+        <button class="btn small" type="button" id="bannerConnectBtn" style="margin-top:8px"><svg aria-hidden="true"><use href="#cat-sync"/></svg>Sign in</button>
       </div>
     </div>
 
-    <!-- ===== DASHBOARD ===== -->
+    <!-- ===== HOME (poster dashboard) ===== -->
     <section class="view active" id="view-dashboard">
-      <h2 class="greeting" id="dashGreeting">Hello!</h2>
+      <h2 class="greeting" id="dashGreeting">Hello, Akash Rahman 👋</h2>
       <p class="greeting-sub">Keep saving for a better future!</p>
-      <p class="view-sub" id="dashDateLine"></p>
       <div id="openingPrompt"></div>
       <div class="grid">
         <div class="card balance-card">
-          <svg class="paws" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 400 200">
-            <g fill="#ffffff">
-              <ellipse cx="40" cy="40" rx="13" ry="10"/><circle cx="24" cy="26" r="5"/><circle cx="38" cy="20" r="5"/><circle cx="52" cy="26" r="5"/>
-              <ellipse cx="350" cy="160" rx="13" ry="10"/><circle cx="334" cy="146" r="5"/><circle cx="348" cy="140" r="5"/><circle cx="362" cy="146" r="5"/>
-              <ellipse cx="330" cy="46" rx="10" ry="8"/><circle cx="318" cy="34" r="4"/><circle cx="330" cy="29" r="4"/><circle cx="342" cy="34" r="4"/>
-              <ellipse cx="70" cy="168" rx="10" ry="8"/><circle cx="58" cy="156" r="4"/><circle cx="70" cy="151" r="4"/><circle cx="82" cy="156" r="4"/>
-            </g>
-          </svg>
-          <div class="bc-in">
-            <svg class="bc-wallet" aria-hidden="true"><use href="#wallet-leaf"/></svg>
-            <div class="bc-label">Total Savings</div>
-            <div class="balance-big" id="balNew">৳0</div>
-            <div class="equation" aria-label="Previous balance plus today's deposit equals new balance">
-              <div class="eq"><small>Previous balance</small><strong id="balPrev">৳0</strong></div>
-              <div class="op">+</div>
-              <div class="eq"><small>Today's deposit</small><strong id="balToday">৳0</strong></div>
-              <div class="op">=</div>
-              <div class="eq"><small>New balance</small><strong id="balNewEq">৳0</strong></div>
-            </div>
-            <div class="dash-actions">
-              <button class="btn coral" type="button" id="dashDepositBtn">
-                <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add Deposit
-              </button>
-              <button class="btn secondary" type="button" data-goto="history">
-                <svg aria-hidden="true"><use href="#cat-history"/></svg>History
-              </button>
-            </div>
+          <svg class="bc-wallet" aria-hidden="true"><use href="#wallet-leaf"/></svg>
+          <div class="bc-label">Total Savings</div>
+          <div class="balance-big" id="balNew">৳0</div>
+          <div class="bc-today" id="balTodayLine">↑ + ৳0 today</div>
+          <div class="equation" aria-label="Previous balance, today's deposit and new balance">
+            <div><small>Previous</small><strong id="balPrev">৳0</strong></div>
+            <div><small>Today's</small><strong id="balToday">৳0</strong></div>
+            <div><small>New Balance</small><strong id="balNewEq">৳0</strong></div>
           </div>
         </div>
 
-        <div class="grid cols-3">
-          <div class="card stat">
-            <div class="s-label"><svg aria-hidden="true"><use href="#cat-chart"/></svg>This Month Summary</div>
-            <div class="s-value" id="statMonth">৳0</div>
-            <div class="s-note" id="statMonthNote"></div>
-          </div>
-          <div class="card stat">
-            <div class="s-label"><svg aria-hidden="true"><use href="#cat-fire"/></svg>Saving streak</div>
-            <div class="s-value" id="statStreak">0 days</div>
-            <div class="s-note" id="statStreakNote"></div>
-          </div>
-          <div class="card stat">
-            <div class="s-label"><svg aria-hidden="true"><use href="#cat-coin"/></svg>Total deposited</div>
-            <div class="s-value" id="statTotal">৳0</div>
-            <div class="s-note" id="statTotalNote"></div>
-          </div>
+        <div class="dash-actions">
+          <button class="btn" type="button" id="dashDepositBtn">
+            <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add Deposit
+          </button>
+          <button class="btn secondary" type="button" data-goto="history">
+            <svg aria-hidden="true"><use href="#cat-history"/></svg>History
+          </button>
         </div>
 
-        <div class="grid cols-2">
-          <div class="card" id="dashTargetCard"></div>
-          <div class="card">
-            <h3><svg aria-hidden="true"><use href="#cat-chart"/></svg>Last 7 days</h3>
-            <div id="weekChart"></div>
+        <div class="card month-card">
+          <div class="m-main">
+            <div class="m-label">This Month Summary</div>
+            <div class="m-value" id="statMonth">৳0</div>
+            <div class="m-note" id="statMonthNote"></div>
+          </div>
+          <div class="mini-bars" id="weekChart" aria-label="Last 7 days deposits"></div>
+        </div>
+
+        <div class="card" id="dashTargetCard"></div>
+
+        <div class="chips-row">
+          <div class="mini-stat">
+            <small>Saving streak</small>
+            <strong id="statStreak">0 days</strong>
+            <span id="statStreakNote"></span>
+          </div>
+          <div class="mini-stat">
+            <small>Total deposited</small>
+            <strong id="statTotal">৳0</strong>
+            <span id="statTotalNote"></span>
           </div>
         </div>
 
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent deposits</h3>
           <div id="recentList"></div>
-          <button class="btn secondary small" type="button" id="dashHistoryBtn" style="margin-top:14px">
+          <button class="btn secondary small" type="button" id="dashHistoryBtn" style="margin-top:12px">
             <svg aria-hidden="true"><use href="#cat-history"/></svg>See full history
           </button>
         </div>
+        <p class="hint" id="dashDateLine" style="text-align:center;margin:0"></p>
       </div>
     </section>
 
-    <!-- ===== DEPOSIT ===== -->
+    <!-- ===== ADD DEPOSIT (poster) ===== -->
     <section class="view" id="view-deposit">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add Deposit</h2>
-      <p class="view-sub">Date-wise টাকা জমা রাখুন — saved to your account, synced everywhere.</p>
-      <div class="grid cols-2">
+      <h2 class="screen-title">Add Deposit</h2>
+      <div class="grid">
         <div class="card">
-          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Enter Deposit Details</h3>
-          <p class="hint">Pick the date you put the money in. You can add a past date too — Minu recalculates every balance.</p>
+          <div class="bank-hero">
+            <svg aria-hidden="true"><use href="#bank-art"/></svg>
+            <div>Enter Deposit Details</div>
+          </div>
           <form id="depositForm">
             <label class="f"><span>Amount (৳)</span>
-              <input type="number" id="depAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 750" required>
+              <input class="amt-input" type="number" id="depAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="500" required>
             </label>
             <div class="chips" aria-label="Quick amounts">
-              <button type="button" data-amt="100">৳100</button>
-              <button type="button" data-amt="200">৳200</button>
-              <button type="button" data-amt="500">৳500</button>
-              <button type="button" data-amt="1000">৳1,000</button>
-              <button type="button" data-amt="2000">৳2,000</button>
+              <button type="button" data-amt="100">+100</button>
+              <button type="button" data-amt="500">+500</button>
+              <button type="button" data-amt="1000">+1,000</button>
             </div>
-            <div class="row two">
-              <label class="f"><span>Date</span><input type="date" id="depDate" aria-label="Deposit date" required></label>
-              <label class="f"><span>Time</span><input type="time" id="depTime" aria-label="Deposit time" required></label>
-            </div>
-            <label class="f"><span>Note (optional)</span>
-              <input type="text" id="depNote" maxlength="120" placeholder="e.g. Salary day, bKash transfer…">
+            <label class="f"><span>Date</span><input type="date" id="depDate" aria-label="Deposit date" required></label>
+            <label class="f"><span>Time</span><input type="time" id="depTime" aria-label="Deposit time" required></label>
+            <label class="f"><span>Deposit Method</span>
+              <select id="depMethod" aria-label="Deposit method">
+                <option value="">Select method (optional)</option>
+                <option>Bank Transfer</option>
+                <option>Cash Deposit</option>
+                <option>bKash</option>
+                <option>Nagad</option>
+                <option>Other</option>
+              </select>
             </label>
-            <div class="alert info" id="depPreview" style="margin-bottom:16px"></div>
+            <label class="f"><span>Note (Optional)</span>
+              <input type="text" id="depNote" maxlength="120" placeholder="Monthly Savings">
+            </label>
+            <div class="alert info" id="depPreview"></div>
             <button class="btn block" type="submit" id="depSaveBtn">
-              <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Save deposit
+              <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Save Deposit
             </button>
           </form>
         </div>
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Today's deposits</h3>
-          <p class="hint" id="todaySummary"></p>
+          <p class="hint" id="todaySummary" style="margin:0 0 10px"></p>
           <div id="todayList"></div>
         </div>
       </div>
     </section>
 
-    <!-- ===== HISTORY ===== -->
+    <!-- ===== TRANSACTION HISTORY (poster) ===== -->
     <section class="view" id="view-history">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-history"/></svg>Transaction History</h2>
-      <p class="view-sub">কোন তারিখে, কখন, কত টাকা — with the balance after every deposit.</p>
-      <div class="card">
-        <div class="row two" style="align-items:end">
-          <label class="f" style="margin-bottom:0"><span>Filter by month</span>
-            <select id="historyMonth"><option value="">All months</option></select>
-          </label>
-          <p class="hint" id="historySummary" style="margin:0"></p>
+      <h2 class="screen-title">Transaction History</h2>
+      <div class="filter-pills" role="group" aria-label="History filter">
+        <button type="button" data-hfilter="all" class="active">All</button>
+        <button type="button" data-hfilter="month">This Month</button>
+        <button type="button" data-hfilter="year">This Year</button>
+      </div>
+      <div class="hist-totals">
+        <div class="hist-total">
+          <svg aria-hidden="true"><use href="#cat-coin"/></svg>
+          <small>Total Deposit</small>
+          <strong id="histTotalAmt">৳0</strong>
         </div>
-        <div id="historyList" style="margin-top:16px"></div>
+        <div class="hist-total">
+          <svg aria-hidden="true"><use href="#cat-history"/></svg>
+          <small>Total Transactions</small>
+          <strong id="histTotalCount">0</strong>
+        </div>
+      </div>
+      <div class="card">
+        <label class="f"><span>Filter by month</span>
+          <select id="historyMonth"><option value="">All months</option></select>
+        </label>
+        <p class="hint" id="historySummary" style="margin:0 0 12px"></p>
+        <div id="historyList"></div>
+        <button class="btn secondary block" type="button" id="histExportBtn" style="margin-top:14px">
+          <svg aria-hidden="true"><use href="#cat-coin"/></svg>Export Report
+        </button>
       </div>
     </section>
 
-    <!-- ===== TARGET ===== -->
+    <!-- ===== SAVINGS TARGET (poster) ===== -->
     <section class="view" id="view-target">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-target"/></svg>Savings Target</h2>
-      <p class="view-sub">এত দিনে এত টাকা — updated every day with what's left and the easiest way there.</p>
+      <h2 class="screen-title">Savings Target</h2>
       <div id="targetMain"></div>
-      <div class="card" style="margin-top:16px">
+      <div class="card" id="targetFormCard" style="margin-top:12px">
         <h3><svg aria-hidden="true"><use href="#cat-target"/></svg><span id="targetFormTitle">Set a target</span></h3>
-        <p class="hint">Progress counts deposits made from the start date onward, so your opening balance doesn't inflate it.</p>
+        <p class="hint" style="margin:0 0 12px">Progress counts deposits made from the start date onward.</p>
         <form id="targetForm">
-          <div class="row three">
-            <label class="f"><span>Target amount (৳)</span>
-              <input type="number" id="tgtAmount" min="1" step="1" inputmode="decimal" placeholder="e.g. 50000" required>
-            </label>
+          <label class="f"><span>Target amount (৳)</span>
+            <input type="number" id="tgtAmount" min="1" step="1" inputmode="decimal" placeholder="e.g. 50000" required>
+          </label>
+          <div class="row two">
             <label class="f"><span>Within (days)</span>
-              <input type="number" id="tgtDays" min="1" step="1" inputmode="numeric" placeholder="e.g. 30" required>
+              <input type="number" id="tgtDays" min="1" step="1" inputmode="numeric" placeholder="e.g. 60" required>
             </label>
             <label class="f"><span>Start date</span><input type="date" id="tgtStart" aria-label="Target start date" required></label>
           </div>
           <div class="alert info hidden" id="tgtPreview"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn" type="submit" id="tgtSaveBtn" style="flex:1;min-width:200px">
+            <button class="btn" type="submit" id="tgtSaveBtn" style="flex:1;min-width:180px">
               <svg aria-hidden="true"><use href="#cat-target"/></svg>Save target
             </button>
             <button class="btn danger hidden" type="button" id="tgtRemoveBtn">
-              <svg aria-hidden="true"><use href="#cat-delete"/></svg>Remove target
+              <svg aria-hidden="true"><use href="#cat-delete"/></svg>Remove
             </button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- ===== SETTINGS ===== -->
+    <!-- ===== SETTINGS (poster) ===== -->
     <section class="view" id="view-settings">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-settings"/></svg>Settings</h2>
-      <p class="view-sub">Opening balance, your account and backup.</p>
-      <div class="grid cols-2">
-        <div class="card">
+      <h2 class="screen-title">Settings</h2>
+      <div class="grid">
+        <div class="card profile-card" id="connInfo"></div>
+
+        <div class="menu">
+          <button type="button" data-scroll="openingCard">
+            <svg aria-hidden="true"><use href="#cat-coin"/></svg>
+            <span>Opening Balance<span class="m-sub" id="menuOpeningSub">Set what was already in the bank</span></span>
+            <span class="m-arrow">›</span>
+          </button>
+          <div class="menu-static">
+            <svg aria-hidden="true"><use href="#cat-coin"/></svg>
+            <span>Currency</span>
+            <span class="m-val">৳ BDT</span>
+          </div>
+          <button type="button" id="settingsSyncBtn">
+            <svg aria-hidden="true"><use href="#cat-sync"/></svg>
+            <span>Cloud Sync<span class="m-sub" id="menuSyncSub">Tap to sync now</span></span>
+            <span class="m-arrow">›</span>
+          </button>
+          <button type="button" id="exportBtn">
+            <svg aria-hidden="true"><use href="#cat-history"/></svg>
+            <span>Backup &amp; Export<span class="m-sub">Download backup (JSON)</span></span>
+            <span class="m-arrow">›</span>
+          </button>
+          <button type="button" id="aboutBtn">
+            <svg aria-hidden="true"><use href="#cat-logo"/></svg>
+            <span>About MinuBank<span class="m-sub">Personal Savings Tracker</span></span>
+            <span class="m-arrow">›</span>
+          </button>
+        </div>
+
+        <div class="card" id="openingCard">
           <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Opening balance</h3>
-          <p class="hint">What was already in the bank before you started MinuBank. Every balance builds on this.</p>
+          <p class="hint" style="margin:0 0 12px">What was already in the bank before you started MinuBank. Every balance builds on this.</p>
           <form id="openingForm">
-            <div class="row two">
-              <label class="f"><span>Opening amount (৳)</span>
-                <input type="number" id="openAmount" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 12500" required>
-              </label>
-              <label class="f"><span>As of date</span><input type="date" id="openDate" aria-label="Opening balance date" required></label>
-            </div>
+            <label class="f"><span>Opening amount (৳)</span>
+              <input type="number" id="openAmount" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 12500" required>
+            </label>
+            <label class="f"><span>As of date</span><input type="date" id="openDate" aria-label="Opening balance date" required></label>
             <button class="btn block" type="submit" id="openSaveBtn">
               <svg aria-hidden="true"><use href="#cat-check"/></svg>Save opening balance
             </button>
           </form>
         </div>
 
-        <div class="card">
-          <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>Your account</h3>
-          <div id="connInfo"></div>
-          <div style="display:grid;gap:10px;margin-top:14px">
-            <button class="btn secondary block" type="button" id="settingsSyncBtn">
-              <svg aria-hidden="true"><use href="#cat-sync"/></svg>Sync now
-            </button>
-            <button class="btn secondary block" type="button" id="exportBtn">
-              <svg aria-hidden="true"><use href="#cat-coin"/></svg>Download backup (JSON)
-            </button>
-            <button class="btn danger block" type="button" id="disconnectBtn">
-              <svg aria-hidden="true"><use href="#cat-lock"/></svg>Logout
-            </button>
-          </div>
-          <p class="hint" style="margin:14px 0 0">Signing out only ends the session on this device. Your savings stay safe in your account and sync back when you sign in again.</p>
-        </div>
+        <button class="btn danger block" type="button" id="disconnectBtn">
+          <svg aria-hidden="true"><use href="#cat-lock"/></svg>Logout
+        </button>
+        <p class="hint" style="text-align:center;margin:0">Signing out only ends the session on this device. Your savings stay safe in your account.</p>
       </div>
     </section>
   </main>
-  <footer>MinuBank · Personal Savings Tracker — Plan Smart · Save More · Live Better</footer>
+  <footer>MinuBank · Personal Savings Tracker<br>Plan Smart · Save More · Live Better</footer>
 </div>
 
 <div id="modalRoot"></div>
@@ -900,9 +860,9 @@ if (firebaseReady) {
     $("syncText").textContent = text;
   }
   function syncedLabel(){
-    if(state.mode === "preview") return "Preview — not saved";
+    if(state.mode === "preview") return "Preview";
     if(!state.lastSynced) return "Signed in";
-    return "Synced " + fmtTime(nowTimeStr(state.lastSynced));
+    return fmtTime(nowTimeStr(state.lastSynced));
   }
 
   /* ---------------- save pipeline ----------------
@@ -1156,20 +1116,32 @@ if (firebaseReady) {
   }
 
   /* ---------------- rendering ---------------- */
+  function fmtDateShort(s){
+    var d = parseDate(s);
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return pad(d.getDate()) + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
   function depositRow(x, balanceAfter, withActions){
-    var meta = fmtDate(x.date) + " · " + fmtTime(x.time) + (x.note ? " · " + x.note : "");
     return '<li class="dep">' + cat("cat-coin") +
-      '<div class="d-main"><div class="d-amt">+' + fmtTk(x.amount) + '</div>' +
-      '<div class="d-meta">' + esc(meta) + "</div></div>" +
-      (balanceAfter != null
-        ? '<div class="d-bal"><small>Balance after</small><strong>' + fmtTk(balanceAfter) + "</strong></div>"
-        : "") +
+      '<div class="d-main"><div class="d-date">' + esc(fmtDateShort(x.date)) + '</div>' +
+      '<div class="d-meta">' + esc(fmtTime(x.time)) + (x.note ? "<br>" + esc(x.note) : "") + "</div></div>" +
+      '<div class="d-right"><div class="d-amt">+' + fmtTk(x.amount) + '</div>' +
+      (balanceAfter != null ? '<div class="d-bal">' + fmtTk(balanceAfter) + "</div>" : "") + "</div>" +
       (withActions
         ? '<div class="d-actions">' +
           '<button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit deposit of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-edit") + "</button>" +
           '<button class="mini-btn" type="button" data-del="' + esc(x.id) + '" aria-label="Delete deposit of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-delete") + "</button></div>"
         : "") +
       "</li>";
+  }
+  function ringHtml(pct, big){
+    var r = 52, c = 2 * Math.PI * r;
+    var filled = Math.max(0, Math.min(100, pct)) / 100 * c;
+    return '<div class="ring-wrap' + (big ? " big" : "") + '">' +
+      '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="rgba(74,222,128,.22)" stroke-width="11"/>' +
+      '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#4ade80" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + filled.toFixed(1) + " " + c.toFixed(1) + '"/>' +
+      '</svg><div class="ring-pct">' + Math.round(pct) + '%</div></div>';
   }
   function emptyState(icon, text, btnLabel, btnView){
     return '<div class="empty">' + cat(icon) + "<p>" + esc(text) + "</p>" +
@@ -1240,40 +1212,45 @@ if (firebaseReady) {
   }
   function targetCardHtml(s, compact){
     var t = s.t;
-    var paceHtml;
-    if(s.done) paceHtml = '<span class="pace ahead">Target complete 🎉</span>';
-    else if(s.notStarted) paceHtml = '<span class="pace">Starts ' + esc(fmtDate(t.startDate)) + "</span>";
-    else if(s.overdue) paceHtml = '<span class="pace behind">Deadline passed — ' + fmtTk(s.remain) + " still to go</span>";
-    else if(s.paceDiff >= 0) paceHtml = '<span class="pace ahead">' + fmtTk(s.paceDiff) + " ahead of pace</span>";
-    else paceHtml = '<span class="pace behind">' + fmtTk(-s.paceDiff) + " behind pace</span>";
-
-    var html = "<h3>" + cat(s.done ? "cat-party" : "cat-target") +
-      "Target: " + fmtTk(t.amount) + " in " + t.days + " days</h3>" +
-      '<p class="hint" style="margin-bottom:2px">' + esc(fmtDate(t.startDate)) + " → " + esc(fmtDate(s.endDate)) +
-      " · saved since start: <b>" + fmtTk(s.saved) + "</b> · " + paceHtml + "</p>" +
-      '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(s.pct) + '" aria-valuemin="0" aria-valuemax="100" aria-label="Target progress">' +
-      '<div style="width:' + s.pct.toFixed(1) + '%"></div></div>' +
-      '<p class="hint" style="margin:0"><b>' + s.pct.toFixed(1) + "%</b> done</p>" +
-      '<div class="kv">' +
-      '<div class="cell"><small>Remaining</small><strong>' + fmtTk(s.remain) + "</strong></div>" +
-      '<div class="cell"><small>Days left</small><strong>' + (s.done ? "—" : s.daysLeft) + "</strong></div>" +
-      '<div class="cell"><small>Per day needed</small><strong>' + (s.done ? "—" : fmtTk(Math.ceil(s.perDay))) + "</strong></div>" +
-      '<div class="cell"><small>Day</small><strong>' + s.daysPassed + " / " + t.days + "</strong></div>" +
-      "</div>";
-    if(!compact){
-      html += '<h3 style="margin-top:20px">' + cat("cat-idea") + "Easiest way there</h3>" +
-        '<ul class="ideas">' + targetIdeas(s).map(function(i){
-          return "<li>" + cat("cat-idea") + "<span>" + i + "</span></li>";
-        }).join("") + "</ul>";
+    if(compact){
+      return '<div class="tm-label" style="font-weight:900;margin-bottom:10px">Active Target</div>' +
+        '<div class="target-mini">' + ringHtml(s.pct, false) +
+        '<div><div class="tm-amt">' + fmtTk(t.amount) + '</div>' +
+        '<div class="tm-sub">Target Amount</div>' +
+        '<div class="tm-sub"><b style="color:#fff">' + fmtTk(s.saved) + " / " + fmtTk(t.amount) + "</b></div>" +
+        '<button class="view-details" type="button" data-goto="target">View Details ›</button>' +
+        "</div></div>";
     }
+    var status = s.done ? "Complete 🎉" : (s.notStarted ? "Starts " + fmtDate(t.startDate) : (s.overdue ? "Deadline passed" : "Active"));
+    var ideas = targetIdeas(s);
+    var html =
+      '<div class="card goal-card" style="margin-bottom:12px">' +
+        '<svg class="goal-art" aria-hidden="true"><use href="#target-art"/></svg>' +
+        '<div><small>My Goal</small><div class="g-amt">' + fmtTk(t.amount) + '</div>' +
+        '<div class="g-active">' + esc(status) + " · " + esc(fmtDate(t.startDate)) + " → " + esc(fmtDate(s.endDate)) + "</div></div></div>" +
+      '<div class="card">' + ringHtml(s.pct, true) +
+        '<div class="saved-row"><div><strong>' + fmtTk(s.saved) + "</strong><small>Saved</small></div>" +
+        "<div><strong>" + fmtTk(s.remain) + "</strong><small>Remaining</small></div></div>" +
+        '<div class="info-rows">' +
+          '<div class="info-row">' + cat("cat-history") + "<div><small>Days Remaining</small><strong>" +
+            (s.done ? "—" : s.daysLeft + (s.daysLeft === 1 ? " Day" : " Days")) + "</strong></div></div>" +
+          '<div class="info-row">' + cat("cat-idea") + "<div><small>Daily Required</small><strong>" +
+            (s.done ? "—" : fmtTk(Math.ceil(s.perDay))) + "</strong></div></div>" +
+        "</div>" +
+        '<div class="smart">' + cat("cat-idea") + "<div><b>Smart Suggestion</b><br>" + ideas[0] + "</div></div>" +
+        '<button class="btn block" type="button" data-scroll="targetFormCard">' + cat("cat-sync") + "Update Target</button>" +
+      "</div>" +
+      '<h3 style="margin:18px 0 10px;display:flex;gap:8px;align-items:center">' + cat("cat-idea") + "Easiest way there</h3>" +
+      '<ul class="ideas">' + ideas.map(function(i){
+        return "<li>" + cat("cat-idea") + "<span>" + i + "</span></li>";
+      }).join("") + "</ul>";
     return html;
   }
 
   function renderDashboard(){
     var data = state.data, today = todayStr();
-    $("dashDateLine").textContent = fmtDate(today) + " — আগের ব্যালান্স + আজকের জমা = নতুন ব্যালান্স";
-    $("dashGreeting").textContent = (state.user && state.user.displayName)
-      ? "Hello, " + state.user.displayName + " 👋" : "Hello! 👋";
+    $("dashDateLine").textContent = fmtDate(today);
+    $("dashGreeting").textContent = "Hello, Akash Rahman 👋";
     var prev = balanceOn(data, addDays(today, -1));
     var todaySum = sumOn(data, today);
     var total = totalBalance(data);
@@ -1282,11 +1259,14 @@ if (firebaseReady) {
     $("balPrev").textContent = fmtTk(prev);
     $("balToday").textContent = fmtTk(todaySum);
     $("balNew").textContent = fmtTk(total);
-    $("balNewEq").textContent = fmtTk(prev + todaySum) + (future !== 0 ? " (+" + fmtTk(future) + " future-dated)" : "");
+    $("balNewEq").textContent = fmtTk(prev + todaySum);
+    $("balTodayLine").textContent = "↑ + " + fmtTk(todaySum) + " today" +
+      (future !== 0 ? " · +" + fmtTk(future) + " future-dated" : "");
 
     $("openingPrompt").innerHTML = data.openingBalance == null
-      ? '<div class="alert warn">' + cat("cat-idea") + "<div><p><b>First, set your opening balance</b> — what was already in the bank before MinuBank. Then every deposit adds on top of it.</p>" +
-        '<button class="btn small" type="button" data-goto="settings">' + cat("cat-coin") + "Set opening balance</button></div></div>"
+      ? '<div class="opening-banner">' + cat("cat-idea") +
+        "<span>Set your opening balance first</span>" +
+        '<button class="btn small" type="button" data-goto="settings">Set</button></div>'
       : "";
 
     var monthPrefix = today.slice(0,7);
@@ -1294,8 +1274,13 @@ if (firebaseReady) {
     data.deposits.forEach(function(x){
       if(x.date.slice(0,7) === monthPrefix){ monthSum += Number(x.amount); monthCount++; }
     });
+    var prevMonthDate = parseDate(today); prevMonthDate.setDate(1); prevMonthDate.setMonth(prevMonthDate.getMonth() - 1);
+    var prevPrefix = todayStr(prevMonthDate).slice(0,7), prevMonthSum = 0;
+    data.deposits.forEach(function(x){ if(x.date.slice(0,7) === prevPrefix) prevMonthSum += Number(x.amount); });
     $("statMonth").textContent = fmtTk(monthSum);
-    $("statMonthNote").textContent = monthCount + (monthCount === 1 ? " deposit" : " deposits") + " this month";
+    $("statMonthNote").textContent = prevMonthSum > 0
+      ? (monthSum >= prevMonthSum ? "↑ +" : "↓ ") + Math.round((monthSum - prevMonthSum) / prevMonthSum * 100) + "% vs last month"
+      : monthCount + (monthCount === 1 ? " deposit" : " deposits") + " this month";
 
     var dateSet = {};
     data.deposits.forEach(function(x){ dateSet[x.date] = true; });
@@ -1314,31 +1299,23 @@ if (firebaseReady) {
 
     var s = targetStats(data);
     $("dashTargetCard").innerHTML = s
-      ? targetCardHtml(s, true) +
-        '<button class="btn secondary small" type="button" data-goto="target" style="margin-top:14px">' + cat("cat-target") + "Target details & ideas</button>"
-      : "<h3>" + cat("cat-target") + "No target yet</h3>" +
-        '<p class="hint">Set one — like ৳50,000 in 30 days — and Minu will tell you every day how much is left and the easiest way to get there.</p>' +
+      ? targetCardHtml(s, true)
+      : '<div style="font-weight:900;margin-bottom:8px">Active Target</div>' +
+        '<p class="hint" style="margin:0 0 12px">No target yet — set one, like ৳50,000 in 60 days, and Minu shows your progress ring here.</p>' +
         '<button class="btn small" type="button" data-goto="target">' + cat("cat-target") + "Set a target</button>";
 
-    // last 7 days chart
+    // last 7 days mini bars (poster month-card chart)
     var days = [], max = 0;
     for(var i = 6; i >= 0; i--){
       var ds = addDays(today, -i), amt = sumOn(data, ds);
       days.push({ ds: ds, amt: amt, isToday: i === 0 });
       if(amt > max) max = amt;
     }
-    if(max === 0){
-      $("weekChart").innerHTML = emptyState("cat-sleep", "No deposits in the last 7 days. Minu is napping — wake her with a deposit.", "Add a deposit", "deposit");
-    } else {
-      var dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-      $("weekChart").innerHTML = '<div class="chart">' + days.map(function(d){
-        var h = d.amt === 0 ? 4 : Math.max(10, Math.round(d.amt / max * 96));
-        return '<div class="bar-col"><span class="bar-val">' + (d.amt ? fmtTk(d.amt) : "") + "</span>" +
-          '<div class="bar' + (d.amt === 0 ? " zero" : "") + (d.isToday ? " today" : "") + '" style="height:' + h + 'px" title="' +
-          esc(fmtDate(d.ds) + ": " + fmtTk(d.amt)) + '"></div>' +
-          '<span class="bar-day">' + (d.isToday ? "Today" : dayNames[parseDate(d.ds).getDay()]) + "</span></div>";
-      }).join("") + "</div>";
-    }
+    $("weekChart").innerHTML = days.map(function(d){
+      var h = d.amt === 0 || max === 0 ? 6 : Math.max(10, Math.round(d.amt / max * 56));
+      return '<div class="mb' + (d.amt === 0 ? " zero" : "") + (d.isToday ? " today" : "") +
+        '" style="height:' + h + 'px" title="' + esc(fmtDate(d.ds) + ": " + fmtTk(d.amt)) + '"></div>';
+    }).join("");
 
     var balances = runningBalances(data);
     var recent = sortedDeposits(data).slice(-5).reverse();
@@ -1375,6 +1352,7 @@ if (firebaseReady) {
       "</b> · overall new balance <b>" + fmtTk(totalAfter) + "</b>.</p>";
   }
 
+  var histFilter = "all";
   function renderHistory(){
     var data = state.data;
     var months = {};
@@ -1390,8 +1368,13 @@ if (firebaseReady) {
 
     var balances = runningBalances(data);
     var list = sortedDeposits(data).reverse();
+    var today = todayStr();
+    if(histFilter === "month") list = list.filter(function(x){ return x.date.slice(0,7) === today.slice(0,7); });
+    if(histFilter === "year") list = list.filter(function(x){ return x.date.slice(0,4) === today.slice(0,4); });
     if(sel.value) list = list.filter(function(x){ return x.date.slice(0,7) === sel.value; });
     var sum = list.reduce(function(a,x){ return a + Number(x.amount); }, 0);
+    $("histTotalAmt").textContent = fmtTk(sum);
+    $("histTotalCount").textContent = list.length;
     $("historySummary").innerHTML = list.length
       ? "<b>" + list.length + "</b> " + (list.length === 1 ? "deposit" : "deposits") + " · total <b>" + fmtTk(sum) + "</b>" +
         (data.openingBalance != null && !sel.value ? " · opening " + fmtTk(data.openingBalance) + " · balance <b>" + fmtTk(totalBalance(data)) + "</b>" : "")
@@ -1406,7 +1389,7 @@ if (firebaseReady) {
   function renderTarget(){
     var s = targetStats(state.data);
     $("targetMain").innerHTML = s
-      ? '<div class="card">' + targetCardHtml(s, false) + "</div>"
+      ? targetCardHtml(s, false)
       : '<div class="card">' + emptyState("cat-target",
           "No target set yet. Try ৳50,000 in 30 days — Minu will break it into a friendly daily amount.",
           null, null) + "</div>";
@@ -1442,17 +1425,25 @@ if (firebaseReady) {
     if(state.mode === "cloud" && state.user){
       var u = state.user;
       $("connInfo").innerHTML =
-        '<div class="user-chip">' +
-        (u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer">' : cat("cat-logo")) +
-        '<div><div class="uc-name">' + esc(u.displayName || "MinuBank user") + "</div>" +
-        '<div class="uc-mail">' + esc(u.email || "") + "</div></div></div>" +
-        '<p class="hint" style="margin:12px 0 0">Signed in with Google · Last synced: <b>' +
-        (state.lastSynced ? esc(fmtDate(todayStr(state.lastSynced)) + ", " + fmtTime(nowTimeStr(state.lastSynced))) : "—") +
-        "</b>. Only this account can see these savings.</p>";
+        '<div class="p-ava">' + (u.photoURL
+          ? '<img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer">'
+          : cat("cat-logo")) + "</div>" +
+        '<div><div class="p-name">Akash Rahman</div>' +
+        '<div class="p-sub">Personal Account' + (u.email ? " · " + esc(u.email) : "") + "</div>" +
+        '<span class="pro-pill">➜ Pro</span></div>';
+      $("menuSyncSub").textContent = "Last synced: " +
+        (state.lastSynced ? fmtTime(nowTimeStr(state.lastSynced)) : "—") + " · tap to sync now";
     } else {
-      $("connInfo").innerHTML = '<div class="alert warn" style="margin:0">' + cat("cat-sleep") +
-        "<p><b>Preview mode</b> — not signed in. Nothing is being saved.</p></div>";
+      $("connInfo").innerHTML =
+        '<div class="p-ava">' + cat("cat-sleep") + "</div>" +
+        '<div><div class="p-name">Akash Rahman</div>' +
+        '<div class="p-sub">Preview mode — not signed in, nothing is saved</div>' +
+        '<span class="pro-pill">➜ Pro</span></div>';
+      $("menuSyncSub").textContent = "Sign in to sync";
     }
+    $("menuOpeningSub").textContent = data.openingBalance == null
+      ? "Set what was already in the bank"
+      : fmtTk(data.openingBalance) + (data.openingDate ? " · as of " + fmtDate(data.openingDate) : "");
     $("settingsSyncBtn").disabled = state.mode !== "cloud";
     $("disconnectBtn").disabled = state.mode !== "cloud";
   }
@@ -1486,6 +1477,8 @@ if (firebaseReady) {
     var amt = parseFloat($("depAmount").value);
     var date = $("depDate").value, time = $("depTime").value || nowTimeStr();
     var note = $("depNote").value.trim();
+    var method = $("depMethod").value;
+    if(method) note = method + (note ? " · " + note : "");
     if(!isFinite(amt) || amt <= 0){ toast("Enter an amount above ৳0", "cat-idea"); return; }
     if(!date){ toast("Pick the deposit date", "cat-idea"); return; }
     var entry = { id: uid(), date: date, time: time, amount: Math.round(amt*100)/100, note: note, createdAt: new Date().toISOString() };
@@ -1496,7 +1489,7 @@ if (firebaseReady) {
     }, "MinuBank deposit " + fmtTk(entry.amount) + " on " + date,
        "Saved " + fmtTk(entry.amount) + " — new balance " + fmtTk(totalBalance(state.data) + entry.amount))
     .then(function(){
-      $("depAmount").value = ""; $("depNote").value = "";
+      $("depAmount").value = ""; $("depNote").value = ""; $("depMethod").value = "";
       $("depDate").value = todayStr(); $("depTime").value = nowTimeStr();
       updateDepositPreview();
     }).catch(function(){}).then(function(){ $("depSaveBtn").disabled = false; });
@@ -1557,6 +1550,12 @@ if (firebaseReady) {
   document.addEventListener("click", function(e){
     var goto = e.target.closest("[data-goto]");
     if(goto){ switchView(goto.getAttribute("data-goto")); return; }
+    var sc = e.target.closest("[data-scroll]");
+    if(sc){
+      var el = $(sc.getAttribute("data-scroll"));
+      if(el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     var edit = e.target.closest("[data-edit]");
     if(edit){ editDeposit(edit.getAttribute("data-edit")); return; }
     var del = e.target.closest("[data-del]");
@@ -1569,6 +1568,24 @@ if (firebaseReady) {
   });
   $("dashHistoryBtn").addEventListener("click", function(){ switchView("history"); });
   $("historyMonth").addEventListener("change", renderHistory);
+  document.querySelectorAll("[data-hfilter]").forEach(function(b){
+    b.addEventListener("click", function(){
+      histFilter = b.getAttribute("data-hfilter");
+      document.querySelectorAll("[data-hfilter]").forEach(function(x){
+        x.classList.toggle("active", x === b);
+      });
+      renderHistory();
+    });
+  });
+  $("histExportBtn").addEventListener("click", function(){ $("exportBtn").click(); });
+  $("aboutBtn").addEventListener("click", function(){
+    openModal({
+      icon: "cat-logo", title: "About MinuBank",
+      body: "MinuBank — Personal Savings Tracker. Save Today, Secure Tomorrow. " +
+            "Track daily savings, set goals and watch previous balance + today's deposit = new balance, synced to your own Google account.",
+      confirmLabel: "OK", onConfirm: function(){}
+    });
+  });
 
   /* ---------------- actions: target & opening ---------------- */
   $("targetForm").addEventListener("submit", function(e){
