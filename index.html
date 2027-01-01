@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="apple-touch-icon" href="icon.svg" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#0f766e" />
+<meta name="theme-color" content="#04150d" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="MinuBank" />
@@ -17,30 +17,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    color-scheme: light dark;
-    --bg:#eaf4f0; --bg2:#dcefe7; --card:#ffffff; --card2:#f4faf7;
-    --ink:#17332c; --muted:#5d7a71; --line:#d3e5dc;
-    --teal:#0f766e; --teal-dark:#0b5a54; --teal-soft:#d9f0e9;
-    --coral:#f26d4d; --coral-soft:#ffe7de; --amber:#f5a623; --amber-soft:#fdf0d3;
+    color-scheme: dark;
+    --bg:#04150d; --bg2:#07231a; --card:#0a2a1e; --card2:#0d3325;
+    --ink:#f2fff7; --muted:#9fd8b8; --line:#1c5c40;
+    --teal:#22c55e; --teal-dark:#16a34a; --teal-soft:#0f3d29;
+    --coral:#22c55e; --coral-soft:#0f3d29; --amber:#fbbf24; --amber-soft:#3a2f10;
     --pink:#f7a8b8; --cat:#ffb26b; --cat-dark:#e8893b;
-    --danger:#c0392b; --danger-soft:#fdecea; --ok:#12805c;
-    --shadow:0 10px 30px rgba(15,90,80,.10);
+    --danger:#ef4444; --danger-soft:#3d1518; --ok:#4ade80;
+    --shadow:0 14px 34px rgba(0,0,0,.45);
     --radius:20px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0b1a16; --bg2:#0e211b; --card:#142a23; --card2:#183129;
-      --ink:#e8f5f0; --muted:#9dbcb1; --line:#27453a;
-      --teal:#2dd4bf; --teal-dark:#14b8a6; --teal-soft:#173d35;
-      --coral:#ff8a6b; --coral-soft:#3d2a24; --amber:#fbbf24; --amber-soft:#3a3018;
-      --danger:#ff8a7a; --danger-soft:#3d2320; --ok:#4ade80;
-      --shadow:0 10px 30px rgba(0,0,0,.35);
-    }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
+    margin:0; color:var(--ink);
+    background:radial-gradient(900px 480px at 85% -10%, rgba(34,197,94,.28), transparent 60%),radial-gradient(700px 420px at -10% 20%, rgba(22,163,74,.18), transparent 60%),linear-gradient(180deg,#062015,#04150d 55%);
     font-family:"Nunito","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     -webkit-tap-highlight-color:transparent;
@@ -51,17 +42,19 @@
   input:not([type="checkbox"],[type="radio"]){min-height:2.9rem}
   :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
   .hidden{display:none!important}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  @media (min-width:1100px){.wrap{max-width:1060px}}
 
   /* ---------- header ---------- */
   header.top{
-    position:sticky;top:0;z-index:40;background:var(--bg);
+    position:sticky;top:0;z-index:40;background:rgba(4,21,13,.92);backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line);
   }
+  .logo-wallet{width:46px;height:46px;flex:0 0 auto;border:2px solid var(--teal);border-radius:14px;padding:6px;background:rgba(34,197,94,.12)}
   .top-in{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
   .logo-cat{width:44px;height:44px;flex:0 0 auto}
   .brand{min-width:0}.brand h1{margin:0;font-size:1.35rem;white-space:nowrap;font-weight:900;letter-spacing:-.02em;line-height:1}
-  .brand h1 .bank{color:var(--teal)}
+  .brand h1 .bank{color:#2ee6a8}
   .brand p{margin:2px 0 0;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-family:"Hind Siliguri","Nunito",sans-serif}
   .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
   .sync-pill{
@@ -84,7 +77,7 @@
   /* ---------- nav ---------- */
   nav.tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:50;
-    background:var(--card);border-top:1px solid var(--line);
+    background:rgba(6,32,21,.97);border-top:1px solid var(--line);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   nav.tabs .tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:1120px;margin:0 auto}
@@ -93,8 +86,8 @@
     font-size:.74rem;font-weight:800;color:var(--muted);border-radius:0;min-height:60px;
   }
   nav.tabs button svg{width:34px;height:34px}
-  nav.tabs button.active{color:var(--teal)}
-  nav.tabs button.active .tab-cat{background:var(--teal-soft)}
+  nav.tabs button.active{color:#4ade80}
+  nav.tabs button.active .tab-cat{background:rgba(34,197,94,.18)}
   .tab-cat{border-radius:14px;padding:2px 10px;display:grid;place-items:center}
   @media (min-width:860px){
     nav.tabs{position:sticky;top:73px;bottom:auto;border-top:none;border-bottom:1px solid var(--line);padding-bottom:0}
@@ -115,7 +108,7 @@
   .view-sub{margin:0 0 18px;color:var(--muted);font-weight:700}
 
   /* ---------- cards & forms ---------- */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card{background:linear-gradient(160deg,rgba(34,197,94,.14),rgba(10,42,30,.92) 45%);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
   .card h3{margin:0 0 6px;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:9px}
   .card h3 svg{width:34px;height:34px;flex:0 0 auto}
   .card .hint{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:.92rem;line-height:1.5}
@@ -125,7 +118,7 @@
   label.f span{display:block;margin-bottom:6px}
   label.f small{display:block;margin-top:6px;color:var(--muted);font-weight:600;line-height:1.45}
   input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
-    width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);
+    width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:rgba(4,21,13,.65);color:#fff;
     font-weight:700;font-size:1rem;
   }
   input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--teal-soft)}
@@ -134,31 +127,30 @@
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
     border:none;border-radius:16px;padding:13px 22px;font-weight:900;font-size:1rem;
-    background:var(--teal);color:#fff;min-height:52px;text-decoration:none;
+    background:linear-gradient(135deg,#4ade80,#22c55e 55%,#16a34a);color:#04150d;min-height:52px;text-decoration:none;box-shadow:0 8px 22px rgba(34,197,94,.35);
   }
-  @media (prefers-color-scheme: dark){.btn{color:#06231e}}
   .btn svg{width:30px;height:30px}
-  .btn:hover{background:var(--teal-dark)}
+  .btn:hover{filter:brightness(1.07)}
   .btn:disabled{opacity:.55;cursor:wait}
-  .btn.secondary{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
+  .btn.secondary{background:rgba(4,21,13,.7);color:#d9ffe6;border:1.5px solid var(--line)}
   .btn.secondary:hover{background:var(--teal-soft)}
-  .btn.coral{background:var(--coral);color:#fff}
-  .btn.danger{background:var(--danger-soft);color:var(--danger);border:1.5px solid var(--danger)}
+  .btn.coral{background:linear-gradient(135deg,#4ade80,#22c55e 55%,#16a34a);color:#04150d}
+  .btn.danger{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;border:none}
   .btn.block{width:100%}
   .btn.small{min-height:44px;padding:8px 16px;font-size:.92rem;border-radius:13px}
   .btn.small svg{width:24px;height:24px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
   .chips button{
-    border:1.5px solid var(--line);background:var(--amber-soft);border-radius:999px;
+    border:1.5px solid var(--line);background:rgba(4,21,13,.7);border-radius:999px;
     padding:8px 16px;font-weight:900;min-height:42px;color:var(--ink);
   }
-  .chips button:hover{border-color:var(--amber)}
+  .chips button:hover{border-color:var(--teal);color:#4ade80}
   .check{display:flex;gap:11px;align-items:flex-start;font-weight:700;line-height:1.45;padding:8px 0;cursor:pointer}
   .check input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--teal)}
   .check small{display:block;color:var(--muted);font-weight:600}
   .alert{border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.55;margin:0 0 16px;display:flex;gap:12px;align-items:flex-start}
   .alert svg{width:38px;height:38px;flex:0 0 auto}
-  .alert.warn{background:var(--amber-soft);border:1px solid var(--amber)}
+  .alert.warn{background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(58,47,16,.9));border:1px solid var(--amber)}
   .alert.err{background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger)}
   .alert.info{background:var(--teal-soft);border:1px solid var(--teal)}
   .alert p{margin:0}
@@ -173,7 +165,7 @@
   .google-btn:disabled{opacity:.55;cursor:wait}
   .google-btn svg{width:22px;height:22px;flex:none}
   .user-chip{display:flex;align-items:center;gap:12px}
-  .user-chip img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+  .user-chip img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--teal)}
   .user-chip .uc-name{font-weight:900}
   .user-chip .uc-mail{color:var(--muted);font-size:14px;word-break:break-all}
 
@@ -184,22 +176,25 @@
   .hero-cat h2{margin:6px 0 6px;font-size:1.7rem;font-weight:900;letter-spacing:-.02em;line-height:1.2}
   .hero-cat p{margin:0;color:var(--muted);font-weight:700;line-height:1.6;max-width:46ch}
   .steps{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px;text-align:left;width:100%}
-  .steps li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;font-weight:700;line-height:1.55}
+  .steps li{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(160deg,rgba(34,197,94,.12),rgba(10,42,30,.92));border:1px solid var(--line);border-radius:16px;padding:13px 15px;font-weight:700;line-height:1.55}
   .steps li svg{width:40px;height:40px;flex:0 0 auto}
   .steps b{color:var(--teal)}
   .steps code{background:var(--teal-soft);padding:1px 7px;border-radius:7px;font-family:ui-monospace,monospace;font-size:.92em;white-space:nowrap}
 
   /* ---------- dashboard ---------- */
   .balance-card{
-    background:var(--teal-dark);color:#eafff8;border:none;position:relative;overflow:hidden;
+    background:linear-gradient(150deg,#12805c,#0a5c3f 45%,#063d2a);color:#eafff8;border:1px solid #22c55e;position:relative;overflow:hidden;
   }
-  @media (prefers-color-scheme: dark){.balance-card{background:#0d3d36}}
+  .bc-wallet{position:absolute;right:16px;top:14px;width:74px;height:74px;opacity:.95}
+  .greeting{margin:2px 0 2px;font-size:1.35rem;font-weight:900}
+  .greeting-sub{margin:0 0 14px;color:var(--muted);font-weight:700}
+  .dash-actions{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-top:16px}
   .balance-card .paws{position:absolute;inset:0;opacity:.13;pointer-events:none}
   .balance-card .bc-in{position:relative}
   .balance-card .bc-label{font-weight:800;opacity:.85;display:flex;align-items:center;gap:9px;font-size:.95rem}
   .balance-card .bc-label svg{width:38px;height:38px}
   .balance-big{font-size:clamp(2.3rem,8vw,3.4rem);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:4px 0 16px;word-break:break-word}
-  .equation{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:16px;padding:14px}
+  .equation{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;background:rgba(4,21,13,.45);border:1px solid rgba(74,222,128,.35);border-radius:16px;padding:14px}
   .equation .eq{text-align:center;min-width:0}
   .equation .eq small{display:block;font-weight:800;opacity:.8;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
   .equation .eq strong{display:block;font-size:clamp(.98rem,3.6vw,1.3rem);font-weight:900;word-break:break-word}
@@ -209,15 +204,15 @@
   .stat .s-label svg{width:32px;height:32px}
   .stat .s-value{font-size:1.65rem;font-weight:900;margin-top:4px;word-break:break-word}
   .stat .s-note{color:var(--muted);font-weight:700;font-size:.88rem;margin-top:2px}
-  .progress{height:16px;border-radius:999px;background:var(--teal-soft);overflow:hidden;margin:12px 0 8px}
-  .progress > div{height:100%;background:var(--teal);border-radius:999px;transition:width .4s ease;min-width:0}
+  .progress{height:16px;border-radius:999px;background:rgba(4,21,13,.7);border:1px solid var(--line);overflow:hidden;margin:12px 0 8px}
+  .progress > div{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:999px;transition:width .4s ease;min-width:0}
   @media (prefers-reduced-motion: reduce){.progress>div{transition:none}}
   .chart{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px}
   .chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
   .chart .bar-val{font-size:.72rem;font-weight:900;color:var(--muted);white-space:nowrap}
-  .chart .bar{width:min(38px,80%);border-radius:10px 10px 4px 4px;background:var(--teal);min-height:4px}
+  .chart .bar{width:min(38px,80%);border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#4ade80,#16a34a);min-height:4px}
   .chart .bar.zero{background:var(--line)}
-  .chart .bar.today{background:var(--coral)}
+  .chart .bar.today{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
   .chart .bar-day{font-size:.76rem;font-weight:800;color:var(--muted)}
   .empty{text-align:center;padding:22px 10px;color:var(--muted);font-weight:700;line-height:1.6}
   .empty svg{width:84px;height:84px;margin-bottom:6px}
@@ -226,12 +221,12 @@
   /* ---------- lists ---------- */
   .dep-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .dep{
-    display:flex;gap:13px;align-items:center;background:var(--card2);
+    display:flex;gap:13px;align-items:center;background:rgba(4,21,13,.55);
     border:1px solid var(--line);border-radius:16px;padding:12px 14px;
   }
   .dep > svg{width:46px;height:46px;flex:0 0 auto}
   .dep .d-main{flex:1;min-width:0}
-  .dep .d-amt{font-weight:900;font-size:1.12rem}
+  .dep .d-amt{font-weight:900;font-size:1.12rem;color:#4ade80}
   .dep .d-meta{color:var(--muted);font-weight:700;font-size:.87rem;line-height:1.45;word-break:break-word}
   .dep .d-bal{text-align:right;flex:0 0 auto}
   .dep .d-bal small{display:block;color:var(--muted);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
@@ -247,12 +242,12 @@
     .dep .d-bal{order:3;width:100%;text-align:left;display:flex;gap:8px;align-items:baseline;padding-left:59px}
   }
   .ideas{list-style:none;margin:0;padding:0;display:grid;gap:11px}
-  .ideas li{display:flex;gap:12px;align-items:flex-start;font-weight:700;line-height:1.6;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:12px 14px}
+  .ideas li{display:flex;gap:12px;align-items:flex-start;font-weight:700;line-height:1.6;background:linear-gradient(160deg,rgba(34,197,94,.16),rgba(4,21,13,.6));border:1px solid var(--line);border-radius:15px;padding:12px 14px}
   .ideas li svg{width:38px;height:38px;flex:0 0 auto}
   .ideas strong{color:var(--teal)}
   .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
   @media (min-width:760px){.kv{grid-template-columns:repeat(4,1fr)}}
-  .kv .cell{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:13px 14px}
+  .kv .cell{background:rgba(4,21,13,.55);border:1px solid var(--line);border-radius:15px;padding:13px 14px}
   .kv small{display:block;color:var(--muted);font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
   .kv strong{display:block;font-size:1.28rem;font-weight:900;margin-top:3px;word-break:break-word}
   .pace{font-weight:900}
@@ -265,7 +260,7 @@
     padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   @media (min-width:700px){.modal-back{place-items:center}}
-  .modal{background:var(--card);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
+  .modal{background:linear-gradient(165deg,#0d3325,#062015);border:1px solid var(--line);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
   .modal h3{margin:0 0 8px;font-size:1.25rem;font-weight:900;display:flex;gap:10px;align-items:center}
   .modal h3 svg{width:42px;height:42px}
   .modal p{color:var(--muted);font-weight:700;line-height:1.6}
@@ -274,7 +269,7 @@
   #toast{
     position:fixed;left:50%;transform:translate(-50%,20px);z-index:90;
     bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:var(--ink);color:var(--bg);font-weight:800;border-radius:999px;
+    background:#0d3325;color:#eafff8;border:1px solid var(--teal);font-weight:800;border-radius:999px;
     padding:12px 20px;opacity:0;pointer-events:none;transition:.25s ease;
     max-width:min(92vw,560px);text-align:center;line-height:1.45;box-shadow:var(--shadow);
     display:flex;gap:9px;align-items:center;
@@ -402,6 +397,14 @@
     <text x="47" y="18" font-size="13" font-weight="900" fill="var(--muted)" font-family="Nunito,sans-serif">z</text>
     <text x="54" y="10" font-size="10" font-weight="900" fill="var(--muted)" font-family="Nunito,sans-serif">z</text>
   </symbol>
+  <symbol id="wallet-leaf" viewBox="0 0 64 64">
+    <path d="M14 22 a6 6 0 0 1 6-6 h26 a6 6 0 0 1 6 6 v24 a6 6 0 0 1-6 6 H20 a6 6 0 0 1-6-6 Z" fill="#2ee6a8"/>
+    <path d="M14 24 h34 a4 4 0 0 1 4 4 v4 H40 a8 8 0 0 0 0 16 h12 v2 a4 4 0 0 1-4 4" fill="#17b978" opacity=".55"/>
+    <rect x="38" y="32" width="16" height="12" rx="6" fill="#0a5c3f"/>
+    <circle cx="44" cy="38" r="2.6" fill="#a7f3c9"/>
+    <path d="M22 16 C22 8 28 4 36 4 c0 8-5 13-13 13" fill="#4ade80"/>
+    <path d="M23 16 C27 11 31 8 35 5" fill="none" stroke="#0a5c3f" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
   <symbol id="cat-party" viewBox="0 0 64 64">
     <use href="#catBase"/>
     <path d="M32 2 l7 14 H25 Z" fill="var(--coral)"/>
@@ -412,10 +415,10 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <svg class="logo-cat" aria-hidden="true"><use href="#cat-logo"/></svg>
+    <svg class="logo-wallet" aria-hidden="true"><use href="#wallet-leaf"/></svg>
     <div class="brand">
       <h1>Minu<span class="bank">Bank</span></h1>
-      <p>আপনার প্রতিদিনের সঞ্চয়</p>
+      <p>Save Today, Secure Tomorrow</p>
     </div>
     <div class="top-right">
       <span class="sync-pill hidden" id="syncPill"><span class="sync-dot"></span><span id="syncText">Not connected</span></span>
@@ -432,7 +435,7 @@
     <div class="connect-grid">
       <div class="hero-cat">
         <svg class="big-cat" viewBox="0 0 64 64" role="img" aria-label="Minu the cat holding a coin"><use href="#cat-logo"/></svg>
-        <h2>Minu keeps your savings<br>safe in your account</h2>
+        <h2>Save Today,<br>Secure Tomorrow</h2>
         <p>Your deposits, balance and target are saved to your own account — so the same savings show up on your phone, computer, everywhere. Sign in once on each device.</p>
         <ol class="steps">
           <li><svg aria-hidden="true"><use href="#cat-lock"/></svg><span><b>Private by design:</b> only your Google account can read or change your savings. Nobody else — not even another MinuBank user — can see them.</span></li>
@@ -472,7 +475,7 @@
 <div id="appScreen" class="hidden">
   <nav class="tabs" aria-label="MinuBank modules">
     <div class="tabs-in">
-      <button type="button" data-view="dashboard" class="active"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-home"/></svg></span>Dashboard</button>
+      <button type="button" data-view="dashboard" class="active"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-home"/></svg></span>Home</button>
       <button type="button" data-view="deposit"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-deposit"/></svg></span>Deposit</button>
       <button type="button" data-view="history"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-history"/></svg></span>History</button>
       <button type="button" data-view="target"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-target"/></svg></span>Target</button>
@@ -491,7 +494,8 @@
 
     <!-- ===== DASHBOARD ===== -->
     <section class="view active" id="view-dashboard">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-home"/></svg>Dashboard</h2>
+      <h2 class="greeting" id="dashGreeting">Hello!</h2>
+      <p class="greeting-sub">Keep saving for a better future!</p>
       <p class="view-sub" id="dashDateLine"></p>
       <div id="openingPrompt"></div>
       <div class="grid">
@@ -505,7 +509,8 @@
             </g>
           </svg>
           <div class="bc-in">
-            <div class="bc-label"><svg aria-hidden="true"><use href="#cat-coin"/></svg>New balance</div>
+            <svg class="bc-wallet" aria-hidden="true"><use href="#wallet-leaf"/></svg>
+            <div class="bc-label">Total Savings</div>
             <div class="balance-big" id="balNew">৳0</div>
             <div class="equation" aria-label="Previous balance plus today's deposit equals new balance">
               <div class="eq"><small>Previous balance</small><strong id="balPrev">৳0</strong></div>
@@ -514,15 +519,20 @@
               <div class="op">=</div>
               <div class="eq"><small>New balance</small><strong id="balNewEq">৳0</strong></div>
             </div>
-            <button class="btn coral block" type="button" id="dashDepositBtn" style="margin-top:16px">
-              <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add today's deposit
-            </button>
+            <div class="dash-actions">
+              <button class="btn coral" type="button" id="dashDepositBtn">
+                <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add Deposit
+              </button>
+              <button class="btn secondary" type="button" data-goto="history">
+                <svg aria-hidden="true"><use href="#cat-history"/></svg>History
+              </button>
+            </div>
           </div>
         </div>
 
         <div class="grid cols-3">
           <div class="card stat">
-            <div class="s-label"><svg aria-hidden="true"><use href="#cat-chart"/></svg>This month</div>
+            <div class="s-label"><svg aria-hidden="true"><use href="#cat-chart"/></svg>This Month Summary</div>
             <div class="s-value" id="statMonth">৳0</div>
             <div class="s-note" id="statMonthNote"></div>
           </div>
@@ -558,11 +568,11 @@
 
     <!-- ===== DEPOSIT ===== -->
     <section class="view" id="view-deposit">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-deposit"/></svg>Daily deposit</h2>
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add Deposit</h2>
       <p class="view-sub">Date-wise টাকা জমা রাখুন — saved to your account, synced everywhere.</p>
       <div class="grid cols-2">
         <div class="card">
-          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>New deposit</h3>
+          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Enter Deposit Details</h3>
           <p class="hint">Pick the date you put the money in. You can add a past date too — Minu recalculates every balance.</p>
           <form id="depositForm">
             <label class="f"><span>Amount (৳)</span>
@@ -598,7 +608,7 @@
 
     <!-- ===== HISTORY ===== -->
     <section class="view" id="view-history">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-history"/></svg>History</h2>
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-history"/></svg>Transaction History</h2>
       <p class="view-sub">কোন তারিখে, কখন, কত টাকা — with the balance after every deposit.</p>
       <div class="card">
         <div class="row two" style="align-items:end">
@@ -613,7 +623,7 @@
 
     <!-- ===== TARGET ===== -->
     <section class="view" id="view-target">
-      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-target"/></svg>Saving target</h2>
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-target"/></svg>Savings Target</h2>
       <p class="view-sub">এত দিনে এত টাকা — updated every day with what's left and the easiest way there.</p>
       <div id="targetMain"></div>
       <div class="card" style="margin-top:16px">
@@ -674,7 +684,7 @@
               <svg aria-hidden="true"><use href="#cat-coin"/></svg>Download backup (JSON)
             </button>
             <button class="btn danger block" type="button" id="disconnectBtn">
-              <svg aria-hidden="true"><use href="#cat-lock"/></svg>Sign out
+              <svg aria-hidden="true"><use href="#cat-lock"/></svg>Logout
             </button>
           </div>
           <p class="hint" style="margin:14px 0 0">Signing out only ends the session on this device. Your savings stay safe in your account and sync back when you sign in again.</p>
@@ -682,7 +692,7 @@
       </div>
     </section>
   </main>
-  <footer>MinuBank 🐾 your savings live in your own account — Minu just keeps the count.</footer>
+  <footer>MinuBank · Personal Savings Tracker — Plan Smart · Save More · Live Better</footer>
 </div>
 
 <div id="modalRoot"></div>
@@ -1262,6 +1272,8 @@ if (firebaseReady) {
   function renderDashboard(){
     var data = state.data, today = todayStr();
     $("dashDateLine").textContent = fmtDate(today) + " — আগের ব্যালান্স + আজকের জমা = নতুন ব্যালান্স";
+    $("dashGreeting").textContent = (state.user && state.user.displayName)
+      ? "Hello, " + state.user.displayName + " 👋" : "Hello! 👋";
     var prev = balanceOn(data, addDays(today, -1));
     var todaySum = sumOn(data, today);
     var total = totalBalance(data);
