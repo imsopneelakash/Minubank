@@ -74,4 +74,4 @@ tasks.register("printDebugSha1") {
         }
     }
 }
-tasks.configureEach { if (name == "assembleDebug") dependsOn("printDebugSha1") }
+tasks.configureEach { if (name == "assembleDebug") dependsOn("printDebugSha1", "signingReport") }
