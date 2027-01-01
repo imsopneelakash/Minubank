@@ -967,7 +967,9 @@ function loadFirebase(){
       var acctIds = {}; d.accounts.forEach(function(a){ acctIds[a.id] = true; });
       if(Array.isArray(raw.deposits)){
         d.deposits = raw.deposits.filter(function(x){
-          return x && x.date && isFinite(Number(x.amount));
+          // 365 Challenge module removed at owner request: its deposits go too
+          return x && x.date && isFinite(Number(x.amount)) &&
+            String(x.note || "").indexOf("365 Challenge") !== 0;
         }).map(function(x){
           return {
             id: x.id || uid(), date: x.date, time: x.time || "00:00",
