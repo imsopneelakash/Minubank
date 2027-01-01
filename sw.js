@@ -1,7 +1,7 @@
 /* MinuBank service worker — network-first so updates arrive immediately,
    cache fallback so the app still opens offline. Savings data itself
    always comes from your account and is never cached here. */
-const CACHE = "minubank-v2";
+const CACHE = "minubank-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(event.request, copy));
