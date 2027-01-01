@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -32,7 +34,7 @@ android {
             val ksFile = layout.buildDirectory.file("minubank-debug.keystore").get().asFile
             ksFile.parentFile.mkdirs()
             val b64 = rootProject.file("debug.keystore.b64").readText()
-            ksFile.writeBytes(java.util.Base64.getMimeDecoder().decode(b64))
+            ksFile.writeBytes(Base64.getMimeDecoder().decode(b64))
             storeFile = ksFile
             storePassword = "android"
             keyAlias = "androiddebugkey"
