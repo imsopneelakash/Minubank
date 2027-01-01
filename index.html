@@ -14,7 +14,15 @@
 <title>MinuBank — Personal Savings Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Hind+Siliguri:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{color-scheme:dark;--bg:#04150d;--card:#07231a;--card2:#0a2e20;--ink:#f4fff8;--muted:#a7d8bc;--line:#175c3d;--green:#22c55e;--green2:#4ade80;--mint:#2ee6a8;--amber:#fbbf24;--danger:#ef4444;--cat:#ffb26b;--cat-dark:#e8893b;--pink:#f7a8b8;--teal:#22c55e;--radius:18px}
   *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -427,7 +435,7 @@
   </div>
 </header>
 
-<section id="connectScreen" class="wrap">
+<section id="connectScreen" class="wrap hidden">
   <main style="padding-top:16px">
     <div class="hero-cat">
       <svg class="big-cat" viewBox="0 0 64 64" role="img" aria-label="Minu the cat holding a coin"><use href="#cat-logo"/></svg>
@@ -457,7 +465,7 @@
   </main>
 </section>
 
-<section id="loadingScreen" class="wrap hidden">
+<section id="loadingScreen" class="wrap">
   <div class="loading">
     <svg aria-hidden="true"><use href="#cat-sync"/></svg>
     <p id="loadingText">Minu is fetching your savings…</p>
@@ -536,10 +544,10 @@
           </div>
         </div>
 
-        <div class="card" id="dashBadges"></div>
+        <div class="card" id="dashBadges"><h3><svg aria-hidden="true"><use href="#cat-party"/></svg>Streak &amp; Badges</h3><p class="hint" style="margin:0">Loading your badges…</p></div>
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-chart"/></svg>Monthly Analytics</h3>
-          <div id="analyticsChart"></div>
+          <div id="analyticsChart"><p class="hint" style="margin:0">Loading chart…</p></div>
         </div>
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent transactions</h3>
@@ -786,6 +794,17 @@
 <div id="modalRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* Safety net: if the app script cannot start at all, do not leave the
+   user staring at the loading screen forever. */
+setTimeout(function(){
+  if(!window.__minubankBooted){
+    var l=document.getElementById("loadingScreen"), c=document.getElementById("connectScreen");
+    if(l) l.classList.add("hidden");
+    if(c) c.classList.remove("hidden");
+  }
+}, 15000);
+</script>
 <script type="module">
 /* =====================================================================
    MinuBank v2 — Firebase Google login + Firestore sync
@@ -803,21 +822,34 @@ const firebaseConfig = {
   appId: "1:624292164053:web:787c1ec0580c357c2f4d5c"
 };
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth, GoogleAuthProvider, signInWithPopup,
-  signInWithCredential, onAuthStateChanged, signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
+/* Firebase modules are loaded dynamically (modulepreload in <head>
+   starts the download early) so the app shell and the cached savings
+   snapshot render instantly instead of waiting on the CDN. */
 const firebaseReady = !JSON.stringify(firebaseConfig).includes("REPLACE_ME");
-let auth = null, db = null;
-if (firebaseReady) {
-  const fbApp = initializeApp(firebaseConfig);
-  auth = getAuth(fbApp);
-  db = getFirestore(fbApp);
+let auth = null, db = null, fbLoaded = false;
+let GoogleAuthProvider, signInWithPopup, signInWithCredential,
+    onAuthStateChanged, signOut;
+let doc, getDoc, setDoc, onSnapshot, runTransaction;
+function loadFirebase(){
+  if(!firebaseReady) return Promise.reject(new Error("Firebase is not configured."));
+  if(fbLoaded) return Promise.resolve();
+  return Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+  ]).then(function(m){
+    const fbApp = m[0].initializeApp(firebaseConfig);
+    GoogleAuthProvider = m[1].GoogleAuthProvider;
+    signInWithPopup = m[1].signInWithPopup;
+    signInWithCredential = m[1].signInWithCredential;
+    onAuthStateChanged = m[1].onAuthStateChanged;
+    signOut = m[1].signOut;
+    doc = m[2].doc; getDoc = m[2].getDoc; setDoc = m[2].setDoc;
+    onSnapshot = m[2].onSnapshot; runTransaction = m[2].runTransaction;
+    auth = m[1].getAuth(fbApp);
+    db = m[2].getFirestore(fbApp);
+    fbLoaded = true;
+  });
 }
 
 (function(){
@@ -831,7 +863,9 @@ if (firebaseReady) {
     lastSynced: null,
     busy: false,
     unsub: null,             // Firestore listener unsubscribe
-    creatingDoc: false
+    creatingDoc: false,
+    provisional: false,       // showing cached snapshot, auth not yet confirmed
+    entered: false            // app screen already shown (snapshot or cloud)
   };
 
   /* ---------------- helpers ---------------- */
@@ -1049,6 +1083,41 @@ if (firebaseReady) {
     return fmtTime(nowTimeStr(state.lastSynced));
   }
 
+  /* ---------------- instant snapshot ----------------
+     The last synced savings are cached on this device so the dashboard
+     renders immediately on open; Firestore then updates it silently.
+     The PIN lock still applies to the snapshot, signing out clears it,
+     and a different account never sees another account's snapshot. */
+  var SNAP_KEY = "minubank_snapshot_v1";
+  function saveSnapshot(){
+    if(state.mode !== "cloud" || !state.user || !state.data || state.provisional) return;
+    try{
+      localStorage.setItem(SNAP_KEY, JSON.stringify({
+        uid: state.user.uid,
+        name: state.user.displayName || null,
+        email: state.user.email || null,
+        savedAt: new Date().toISOString(),
+        data: state.data
+      }));
+    }catch(e){ /* storage full/blocked: instant start just won't apply */ }
+  }
+  function clearSnapshot(){
+    try{ localStorage.removeItem(SNAP_KEY); }catch(e){}
+  }
+  function showSnapshotInstantly(){
+    var snap = null;
+    try{ snap = JSON.parse(localStorage.getItem(SNAP_KEY) || "null"); }catch(e){}
+    if(!snap || !snap.uid || !snap.data) return false;
+    state.user = { uid: snap.uid, displayName: snap.name || null, email: snap.email || null };
+    state.mode = "cloud";
+    state.provisional = true;
+    state.data = normalizeData(snap.data);
+    state.lastSynced = null;
+    enterApp();
+    setSync("busy", "Syncing…");
+    return true;
+  }
+
   /* ---------------- save pipeline ----------------
      Every change runs inside a Firestore transaction: read the freshest
      document first, apply the change to that copy, then write. A deposit
@@ -1063,6 +1132,10 @@ if (firebaseReady) {
   }
   function saveChange(mutator, message, successMsg){
     if(state.busy) return Promise.reject(new Error("Minu is still syncing — one moment."));
+    if(state.mode === "cloud" && (state.provisional || !db)){
+      toast("Still syncing — one moment, then try again.", "cat-sync");
+      return Promise.reject(new Error("Minu is still syncing — one moment."));
+    }
     var beforeBadgeIds = (badgeCelebrate && state.data) ? unlockedBadgeIds(state.data) : null;
     badgeCelebrate = false;
     state.busy = true;
@@ -1093,7 +1166,7 @@ if (firebaseReady) {
         return data;
       });
     }).then(function(data){
-      state.data = data; state.lastSynced = new Date();
+      state.data = data; state.lastSynced = new Date(); saveSnapshot();
       done(); setSync("ok", syncedLabel()); renderAll();
       if(applied && successMsg) toast(successMsg, "cat-check");
       if(applied) checkBadgeCelebration(beforeBadgeIds);
@@ -1106,11 +1179,11 @@ if (firebaseReady) {
   }
 
   function refreshFromCloud(showToast){
-    if(state.mode !== "cloud") return Promise.resolve();
+    if(state.mode !== "cloud" || !db) return Promise.resolve();
     setSync("busy", "Syncing…");
     return getDoc(userDocRef()).then(function(snap){
       if(snap.exists()) state.data = normalizeData(snap.data());
-      state.lastSynced = new Date();
+      state.lastSynced = new Date(); saveSnapshot();
       setSync("ok", syncedLabel()); renderAll();
       if(showToast) toast("Up to date", "cat-sync");
     }).catch(function(err){
@@ -1120,14 +1193,21 @@ if (firebaseReady) {
   }
 
   /* ---------------- screens & navigation ---------------- */
+  function notifyPageReady(){
+    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.pageReady === "function"){
+      try{ window.MinuBankAndroid.pageReady(); }catch(e){}
+    }
+  }
   function showScreen(name){
     $("connectScreen").classList.toggle("hidden", name !== "connect");
     $("loadingScreen").classList.toggle("hidden", name !== "loading");
     $("appScreen").classList.toggle("hidden", name !== "app");
     $("refreshBtn").classList.toggle("hidden", !(name === "app" && state.mode === "cloud"));
     if(name !== "app") $("syncPill").classList.add("hidden");
+    if(name === "app" || name === "connect") notifyPageReady();
   }
   function switchView(name){
+    if(name !== "dashboard") flushDeferredRender();
     document.querySelectorAll("nav.tabs button").forEach(function(b){
       b.classList.toggle("active", b.getAttribute("data-view") === name);
     });
@@ -1147,6 +1227,7 @@ if (firebaseReady) {
       : "";
   }
   function enterApp(){
+    state.entered = true;
     $("previewBanner").classList.toggle("hidden", state.mode !== "preview");
     showScreen("app");
     setSync(state.mode === "cloud" ? "ok" : "", syncedLabel());
@@ -1177,6 +1258,10 @@ if (firebaseReady) {
       connectError("Sign-in is not set up yet. (Owner: paste the Firebase config at the top of the auth script in index.html.)");
       return;
     }
+    if(!fbLoaded){
+      connectError("Minu is still loading — try again in a moment.");
+      return;
+    }
     setSignInBusy(true);
     // Inside the Android app, use the native Google account picker;
     // it hands an ID token back through __minubankGoogleIdToken below.
@@ -1199,7 +1284,7 @@ if (firebaseReady) {
   }
   // Called by the Android app with a Google ID token.
   window.__minubankGoogleIdToken = function(idToken){
-    if(!firebaseReady || !idToken){ setSignInBusy(false); return; }
+    if(!firebaseReady || !fbLoaded || !idToken){ setSignInBusy(false); return; }
     signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
       .catch(function(err){ setSignInBusy(false); connectError(authErrorText(err)); });
   };
@@ -1225,7 +1310,9 @@ if (firebaseReady) {
       body: "You will need to sign in with Google again on this device. Your savings stay safe in your account.",
       confirmLabel: "Sign out", danger: true,
       onConfirm: function(){
+        clearSnapshot();
         if(auth) signOut(auth).catch(function(){});
+        else onSignedOut();
         toast("Signed out", "cat-lock");
       }
     });
@@ -1252,9 +1339,18 @@ if (firebaseReady) {
   /* Signed-in session: subscribe to users/{uid}; a brand-new user
      starts blank and their document is created on first sign-in. */
   function onSignedIn(user){
+    var sameAsSnapshot = state.provisional && state.user && state.user.uid === user.uid;
     state.user = user; state.mode = "cloud"; state.creatingDoc = false;
-    showScreen("loading");
-    $("loadingText").textContent = "Minu is fetching your savings…";
+    if(!sameAsSnapshot){
+      // No snapshot, or a different account: never show stale/other data.
+      if(state.provisional){
+        state.data = null; state.entered = false;
+        $("lockScreen").classList.add("hidden");
+      }
+      state.provisional = false;
+      showScreen("loading");
+      $("loadingText").textContent = "Minu is fetching your savings…";
+    }
     if(state.unsub) state.unsub();
     state.unsub = onSnapshot(userDocRef(), function(snap){
       if(!snap.exists()){
@@ -1267,9 +1363,11 @@ if (firebaseReady) {
         }
         return;
       }
-      var firstLoad = !state.data;
+      var firstLoad = !state.entered;
       state.data = normalizeData(snap.data());
       state.lastSynced = new Date();
+      state.provisional = false;
+      saveSnapshot();
       setSignInBusy(false);
       if(firstLoad){
         enterApp();
@@ -1284,7 +1382,10 @@ if (firebaseReady) {
   function onSignedOut(){
     if(state.unsub){ state.unsub(); state.unsub = null; }
     if(state.mode === "preview") return;
+    clearSnapshot();
+    $("lockScreen").classList.add("hidden");
     state.mode = "none"; state.user = null; state.data = null; state.lastSynced = null;
+    state.provisional = false; state.entered = false;
     pinUnlocked = false; reminderBridgeSig = "";
     setSignInBusy(false);
     showScreen("connect");
@@ -2062,7 +2163,9 @@ if (firebaseReady) {
       try{ localStorage.setItem("minubank_pin_reset", "1"); }catch(e){}
       pinUnlocked = false;
       $("lockScreen").classList.add("hidden");
+      clearSnapshot();
       if(auth) signOut(auth).catch(function(){});
+      else onSignedOut();
       toast("Sign in with Google again, then set a new PIN in Settings", "cat-lock");
     });
     if(hasBio){ try{ window.MinuBankAndroid.unlockWithBiometric(); }catch(e){} }
@@ -2094,10 +2197,37 @@ if (firebaseReady) {
     else { var m = $("lockMsg"); if(m && message) m.textContent = message; }
   };
 
+  /* Dashboard paints first; badges/analytics/other tabs render right
+     after first paint (or instantly when their tab is opened). */
+  var deferredRenderHandle = null, deferredRenderIdle = false;
+  function renderDeferred(){
+    deferredRenderHandle = null;
+    if(!state.data) return;
+    renderDeposit(); renderHistory(); renderTarget(); renderSettings();
+    renderDashExtras(); renderReport();
+  }
+  function cancelDeferredRender(){
+    if(deferredRenderHandle == null) return;
+    if(deferredRenderIdle && window.cancelIdleCallback) cancelIdleCallback(deferredRenderHandle);
+    else clearTimeout(deferredRenderHandle);
+    deferredRenderHandle = null;
+  }
+  function flushDeferredRender(){
+    if(deferredRenderHandle == null) return;
+    cancelDeferredRender();
+    renderDeferred();
+  }
   function renderAll(){
     if(!state.data) return;
-    renderDashboard(); renderDeposit(); renderHistory(); renderTarget(); renderSettings();
-    renderDashExtras(); renderReport(); updateReminderBridge(); renderReminderBanner();
+    renderDashboard(); updateReminderBridge(); renderReminderBanner();
+    cancelDeferredRender();
+    if(window.requestIdleCallback){
+      deferredRenderIdle = true;
+      deferredRenderHandle = requestIdleCallback(renderDeferred, { timeout: 600 });
+    } else {
+      deferredRenderIdle = false;
+      deferredRenderHandle = setTimeout(renderDeferred, 50);
+    }
   }
 
   /* ---------------- actions: deposit / edit / delete ---------------- */
@@ -2494,12 +2624,26 @@ if (firebaseReady) {
   $("reportPrintBtn").addEventListener("click", function(){ window.print(); });
 
   /* ---------------- boot ---------------- */
+  window.__minubankBooted = true;
+  var snapshotShown = firebaseReady && showSnapshotInstantly();
   if(firebaseReady){
-    showScreen("loading");
-    $("loadingText").textContent = "Minu is checking your sign-in…";
-    onAuthStateChanged(auth, function(user){
-      if(user) onSignedIn(user);
-      else onSignedOut();
+    if(!snapshotShown){
+      showScreen("loading");
+      $("loadingText").textContent = "Minu is checking your sign-in…";
+    }
+    loadFirebase().then(function(){
+      onAuthStateChanged(auth, function(user){
+        if(user) onSignedIn(user);
+        else onSignedOut();
+      });
+    }).catch(function(){
+      if(snapshotShown){
+        toast("Could not reach the server — showing your last synced savings.", "cat-sleep");
+        setSync("err", "Offline");
+      } else {
+        showScreen("connect");
+        connectError("Could not load sign-in. Check your internet connection and pull down to refresh.");
+      }
     });
   } else {
     showScreen("connect");

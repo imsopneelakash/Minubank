@@ -18,7 +18,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -55,8 +54,10 @@ class MainActivity : FragmentActivity() {
 
     private lateinit var webView: WebView
     private lateinit var swipeRefresh: SwipeRefreshLayout
-    private lateinit var loading: ProgressBar
+    private lateinit var splash: View
+    private var splashHidden = false
     private var showingErrorPage = false
+    private val splashHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,7 +95,11 @@ class MainActivity : FragmentActivity() {
 
         webView = findViewById(R.id.webView)
         swipeRefresh = findViewById(R.id.swipeRefresh)
-        loading = findViewById(R.id.loading)
+        splash = findViewById(R.id.splash)
+        // Safety net: never trap the user on the splash, even if the
+        // page or network misbehaves. Normally the pageReady bridge
+        // hides it as soon as the first real screen is shown.
+        splashHandler.postDelayed({ hideSplash() }, 10000)
 
         swipeRefresh.setColorSchemeResources(R.color.brand_teal)
         swipeRefresh.setOnRefreshListener {
@@ -102,11 +107,17 @@ class MainActivity : FragmentActivity() {
             webView.reload()
         }
 
+        webView.setBackgroundColor(android.graphics.Color.parseColor("#04150D"))
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         with(webView.settings) {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
+            // HTTP cache on: Firebase modules/fonts come from cache on
+            // repeat opens. The page itself stays fresh because the
+            // service worker fetches it no-store.
             cacheMode = WebSettings.LOAD_DEFAULT
+            loadsImagesAutomatically = true
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = false
@@ -132,8 +143,11 @@ class MainActivity : FragmentActivity() {
             }
 
             override fun onPageFinished(view: WebView, url: String) {
-                loading.visibility = View.GONE
                 swipeRefresh.isRefreshing = false
+                // Grace period for the page to show its first screen and
+                // call pageReady; after that reveal whatever it has
+                // (branded loading screen at worst, never blank).
+                splashHandler.postDelayed({ hideSplash() }, 2500)
             }
 
             override fun onReceivedError(
@@ -143,7 +157,7 @@ class MainActivity : FragmentActivity() {
             ) {
                 if (request.isForMainFrame && !showingErrorPage) {
                     showingErrorPage = true
-                    loading.visibility = View.GONE
+                    hideSplash()
                     swipeRefresh.isRefreshing = false
                     view.loadDataWithBaseURL(
                         APP_URL, errorPageHtml(), "text/html", "UTF-8", null
@@ -174,6 +188,12 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun getPlatform(): String = "android"
+
+        /** First real screen is visible: drop the native splash. */
+        @JavascriptInterface
+        fun pageReady() {
+            runOnUiThread { hideSplash() }
+        }
 
         /** Opens the native Google account picker. */
         @JavascriptInterface
@@ -208,6 +228,15 @@ class MainActivity : FragmentActivity() {
         fun unlockWithBiometric() {
             runOnUiThread { startBiometricUnlock() }
         }
+    }
+
+    private fun hideSplash() {
+        if (splashHidden) return
+        splashHidden = true
+        splashHandler.removeCallbacksAndMessages(null)
+        splash.animate().alpha(0f).setDuration(180).withEndAction {
+            splash.visibility = View.GONE
+        }.start()
     }
 
     private fun startBiometricUnlock() {
@@ -401,6 +430,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
+        splashHandler.removeCallbacksAndMessages(null)
         webView.destroy()
         super.onDestroy()
     }
