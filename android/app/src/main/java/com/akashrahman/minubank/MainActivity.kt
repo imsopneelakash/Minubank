@@ -1,7 +1,6 @@
 package com.akashrahman.minubank
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Intent
@@ -26,6 +25,10 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -44,7 +47,7 @@ import java.util.Locale
  * and returns a Google ID token via window.__minubankGoogleIdToken(),
  * which the page exchanges for a Firebase session.
  */
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
 
     companion object {
         const val APP_URL = "https://imsopneelakash.github.io/Minubank/"
@@ -183,6 +186,72 @@ class MainActivity : Activity() {
         fun saveBackup(filename: String, content: String) {
             runOnUiThread { saveToDownloads(filename, content) }
         }
+
+        /** Daily reminder settings from the web app. */
+        @JavascriptInterface
+        fun setReminder(enabled: Boolean, hour: Int, minute: Int, depositedToday: Boolean) {
+            runOnUiThread {
+                if (enabled && Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(
+                        arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 4204
+                    )
+                }
+                ReminderReceiver.update(this@MainActivity, enabled, hour, minute, depositedToday)
+            }
+        }
+
+        /** Fingerprint / face unlock for the PIN lock screen. */
+        @JavascriptInterface
+        fun unlockWithBiometric() {
+            runOnUiThread { startBiometricUnlock() }
+        }
+    }
+
+    private fun startBiometricUnlock() {
+        val can = BiometricManager.from(this).canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_WEAK
+        )
+        if (can != BiometricManager.BIOMETRIC_SUCCESS) {
+            sendBiometricResult(false, "Fingerprint is not set up on this phone — use your PIN.")
+            return
+        }
+        val prompt = BiometricPrompt(
+            this,
+            ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(
+                    result: BiometricPrompt.AuthenticationResult
+                ) {
+                    sendBiometricResult(true, "")
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    if (errorCode != BiometricPrompt.ERROR_USER_CANCELED &&
+                        errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON
+                    ) {
+                        sendBiometricResult(false, "Fingerprint did not work — use your PIN.")
+                    }
+                }
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Unlock MinuBank")
+            .setSubtitle("Use your fingerprint")
+            .setNegativeButtonText("Use PIN")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .build()
+        prompt.authenticate(info)
+    }
+
+    private fun sendBiometricResult(ok: Boolean, message: String) {
+        webView.evaluateJavascript(
+            "window.__minubankBiometricResult && " +
+                "window.__minubankBiometricResult($ok, ${JSONObject.quote(message)})",
+            null
+        )
     }
 
     private fun startNativeGoogleSignIn() {
@@ -243,7 +312,7 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, filename)
-                    put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                    put(MediaStore.Downloads.MIME_TYPE, if (filename.endsWith(".csv")) "text/csv" else "application/json")
                     put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
                 }
                 val uri = contentResolver.insert(

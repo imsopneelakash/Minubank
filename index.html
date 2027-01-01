@@ -207,6 +207,44 @@
   .user-chip{display:flex;align-items:center;gap:12px}
   .user-chip img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}
   .user-chip .uc-name{font-weight:900}.user-chip .uc-mail{color:var(--muted);font-size:13px;word-break:break-all}
+
+  /* v3 upgrades */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+  .seg button{border:1.5px solid var(--line);background:rgba(4,21,13,.7);border-radius:13px;padding:11px;font-weight:900;min-height:48px}
+  .seg button.active.dep{background:linear-gradient(135deg,#4ade80,#22c55e);color:#04150d;border-color:transparent}
+  .seg button.active.wd{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;border-color:transparent}
+  .dep .d-amt.wd{color:#f87171}
+  .acct-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+  .acct-card{flex:1 0 150px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px}
+  .acct-card small{color:var(--muted);font-weight:800;display:block}
+  .acct-card strong{font-size:1.2rem;font-weight:900}
+  .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+  .badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;font-weight:800;font-size:.78rem}
+  .badge svg{width:42px;height:42px}
+  .badge.locked{opacity:.38;filter:grayscale(.7)}
+  .badge span{display:block;margin-top:3px}
+  .chart-bars{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:8px}
+  .chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;min-width:0}
+  .chart-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#4ade80,#16a34a);min-height:4px}
+  .chart-bar.neg{background:linear-gradient(180deg,#f87171,#dc2626)}
+  .chart-col small{color:var(--muted);font-weight:800;font-size:.66rem;white-space:nowrap}
+  .chart-col .cv{font-size:.64rem;font-weight:900;color:var(--green2);white-space:nowrap}
+  .switch-row{display:flex;align-items:center;gap:12px;font-weight:900}
+  .switch{margin-left:auto;width:56px;height:32px;border-radius:999px;border:1.5px solid var(--line);background:rgba(4,21,13,.8);position:relative;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#a7d8bc;transition:.2s}
+  .switch.on{background:var(--green);border-color:var(--green)}
+  .switch.on::after{left:27px;background:#04150d}
+  input[type=password],input[type=file]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;background:rgba(4,21,13,.7);color:#fff;font-weight:700;min-height:48px}
+  .pin-dots{display:flex;gap:12px;justify-content:center;margin:16px 0}
+  .pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--green);display:block}
+  .pin-dots i.full{background:var(--green2)}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+  .pin-pad button{height:62px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:1.35rem;font-weight:900}
+  .lock-screen{position:fixed;inset:0;z-index:120;background:radial-gradient(600px 340px at 50% 0%,rgba(34,197,94,.35),transparent 60%),#04150d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  .lock-screen svg.big{width:110px;height:110px}
+  .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .target-item{margin-bottom:12px}
+  @media print{body{background:#fff;color:#000}header.top,nav.tabs,#toast,footer,.no-print{display:none!important}.view{display:none!important}#view-history{display:block!important}.card{box-shadow:none;border-color:#ccc;background:#fff;color:#000}.hint,.tm-sub{color:#333}}
 </style>
 </head>
 <body>
@@ -430,7 +468,7 @@
     <section class="view active" id="view-dashboard">
       <h2 class="greeting" id="dashGreeting">Hello, Akash Rahman 👋</h2>
       <p class="greeting-sub">Keep saving for a better future!</p>
-      <div id="openingPrompt"></div>
+      <div id="openingPrompt"></div><div id="reminderBanner"></div>
       <div class="grid">
         <div class="card balance-card">
           <svg class="bc-wallet" aria-hidden="true"><use href="#wallet-leaf"/></svg>
@@ -453,6 +491,7 @@
           </button>
         </div>
 
+        <div id="dashAccounts"></div>
         <div class="card month-card">
           <div class="m-main">
             <div class="m-label">This Month Summary</div>
@@ -477,8 +516,13 @@
           </div>
         </div>
 
+        <div class="card" id="dashBadges"></div>
         <div class="card">
-          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent deposits</h3>
+          <h3><svg aria-hidden="true"><use href="#cat-chart"/></svg>Monthly Analytics</h3>
+          <div id="analyticsChart"></div>
+        </div>
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent transactions</h3>
           <div id="recentList"></div>
           <button class="btn secondary small" type="button" id="dashHistoryBtn" style="margin-top:12px">
             <svg aria-hidden="true"><use href="#cat-history"/></svg>See full history
@@ -498,6 +542,10 @@
             <div>Enter Deposit Details</div>
           </div>
           <form id="depositForm">
+            <div class="seg" role="group" aria-label="Transaction type">
+              <button type="button" id="typeDeposit" class="dep active">＋ Deposit</button>
+              <button type="button" id="typeWithdraw" class="wd">－ Withdraw</button>
+            </div>
             <label class="f"><span>Amount (৳)</span>
               <input class="amt-input" type="number" id="depAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="500" required>
             </label>
@@ -508,6 +556,9 @@
             </div>
             <label class="f"><span>Date</span><input type="date" id="depDate" aria-label="Deposit date" required></label>
             <label class="f"><span>Time</span><input type="time" id="depTime" aria-label="Deposit time" required></label>
+            <label class="f"><span>Bank Account</span>
+              <select id="depAccount" aria-label="Bank account"></select>
+            </label>
             <label class="f"><span>Deposit Method</span>
               <select id="depMethod" aria-label="Deposit method">
                 <option value="">Select method (optional)</option>
@@ -528,7 +579,7 @@
           </form>
         </div>
         <div class="card">
-          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Today's deposits</h3>
+          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Today's transactions</h3>
           <p class="hint" id="todaySummary" style="margin:0 0 10px"></p>
           <div id="todayList"></div>
         </div>
@@ -551,8 +602,8 @@
         </div>
         <div class="hist-total">
           <svg aria-hidden="true"><use href="#cat-history"/></svg>
-          <small>Total Transactions</small>
-          <strong id="histTotalCount">0</strong>
+          <small>Total Withdraw</small>
+          <strong id="histTotalWd" style="color:#f87171">৳0</strong>
         </div>
       </div>
       <div class="card">
@@ -562,8 +613,17 @@
         <p class="hint" id="historySummary" style="margin:0 0 12px"></p>
         <div id="historyList"></div>
         <button class="btn secondary block" type="button" id="histExportBtn" style="margin-top:14px">
-          <svg aria-hidden="true"><use href="#cat-coin"/></svg>Export Report
+          <svg aria-hidden="true"><use href="#cat-coin"/></svg>Export Backup (JSON)
         </button>
+      </div>
+      <div class="card" id="reportCard" style="margin-top:12px">
+        <h3><svg aria-hidden="true"><use href="#cat-chart"/></svg>Monthly Report</h3>
+        <label class="f"><span>Month</span><select id="reportMonth" aria-label="Report month"></select></label>
+        <div id="reportBody"></div>
+        <div class="row two no-print" style="margin-top:12px">
+          <button class="btn secondary" type="button" id="reportCsvBtn">Export CSV</button>
+          <button class="btn secondary" type="button" id="reportPrintBtn">Print / PDF</button>
+        </div>
       </div>
     </section>
 
@@ -575,6 +635,9 @@
         <h3><svg aria-hidden="true"><use href="#cat-target"/></svg><span id="targetFormTitle">Set a target</span></h3>
         <p class="hint" style="margin:0 0 12px">Progress counts deposits made from the start date onward.</p>
         <form id="targetForm">
+          <label class="f"><span>Target name</span>
+            <input type="text" id="tgtName" maxlength="40" placeholder="e.g. Eid, Phone, Emergency">
+          </label>
           <label class="f"><span>Target amount (৳)</span>
             <input type="number" id="tgtAmount" min="1" step="1" inputmode="decimal" placeholder="e.g. 50000" required>
           </label>
@@ -589,9 +652,7 @@
             <button class="btn" type="submit" id="tgtSaveBtn" style="flex:1;min-width:180px">
               <svg aria-hidden="true"><use href="#cat-target"/></svg>Save target
             </button>
-            <button class="btn danger hidden" type="button" id="tgtRemoveBtn">
-              <svg aria-hidden="true"><use href="#cat-delete"/></svg>Remove
-            </button>
+            <button class="btn secondary hidden" type="button" id="tgtCancelEditBtn">Cancel edit</button>
           </div>
         </form>
       </div>
@@ -631,10 +692,56 @@
           </button>
         </div>
 
+        <div class="card" id="reminderCard">
+          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Daily Reminder</h3>
+          <div class="switch-row"><span>Remind me to deposit</span>
+            <button type="button" class="switch" id="reminderToggle" aria-label="Toggle daily reminder"></button></div>
+          <label class="f" style="margin-top:12px"><span>Reminder time</span>
+            <input type="time" id="reminderTime" value="21:00" aria-label="Reminder time"></label>
+          <p class="hint" style="margin:0">Notification comes only if you have not deposited that day. In the Android app it works even when MinuBank is closed; on web you will see a banner here.</p>
+        </div>
+
+        <div class="card" id="pinCard">
+          <h3><svg aria-hidden="true"><use href="#cat-lock"/></svg>PIN Lock</h3>
+          <p class="hint" id="pinStatus" style="margin:0 0 12px"></p>
+          <form id="pinForm">
+            <label class="f hidden" id="pinCurrentWrap"><span>Current PIN</span>
+              <input type="password" id="pinCurrent" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+            <label class="f"><span>New 4-digit PIN</span>
+              <input type="password" id="pinNew" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
+            <div class="row two">
+              <button class="btn" type="submit" id="pinSaveBtn">Save PIN</button>
+              <button class="btn danger hidden" type="button" id="pinRemoveBtn">Remove PIN</button>
+            </div>
+          </form>
+          <p class="hint" style="margin:12px 0 0">Forgot your PIN? On the lock screen tap “Forgot PIN”, sign in with Google again, then set a new PIN here.</p>
+        </div>
+
+        <div class="card" id="accountsCard">
+          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Bank Accounts</h3>
+          <div id="accountsList"></div>
+          <form id="accountForm" style="margin-top:12px">
+            <label class="f"><span>New account name</span>
+              <input type="text" id="acctName" maxlength="40" placeholder="e.g. DBBL, bKash, Cash"></label>
+            <label class="f"><span>Opening balance (৳)</span>
+              <input type="number" id="acctOpening" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+            <button class="btn block" type="submit" id="acctSaveBtn">Add account</button>
+          </form>
+        </div>
+
+        <div class="card" id="importCard">
+          <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>Restore Backup</h3>
+          <p class="hint" style="margin:0 0 12px">Import a MinuBank backup JSON file. This replaces your current data after confirmation.</p>
+          <label class="f"><span>Backup file (.json)</span>
+            <input type="file" id="importFile" accept=".json,application/json"></label>
+        </div>
+
         <div class="card" id="openingCard">
           <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Opening balance</h3>
           <p class="hint" style="margin:0 0 12px">What was already in the bank before you started MinuBank. Every balance builds on this.</p>
           <form id="openingForm">
+            <label class="f"><span>Account</span>
+              <select id="openAccount" aria-label="Opening balance account"></select></label>
             <label class="f"><span>Opening amount (৳)</span>
               <input type="number" id="openAmount" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 12500" required>
             </label>
@@ -655,6 +762,7 @@
   <footer>MinuBank · Personal Savings Tracker<br>Plan Smart · Save More · Live Better</footer>
 </div>
 
+<div id="lockScreen" class="lock-screen hidden"></div>
 <div id="modalRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -771,40 +879,79 @@ if (firebaseReady) {
   }
 
   /* ---------------- data model ---------------- */
+  var MAIN_ACCT = "main";
   function blankData(){
     return {
-      app: "MinuBank", version: 1,
+      app: "MinuBank", version: 2,
       openingBalance: null, openingDate: null,
-      deposits: [], target: null,
+      accounts: [{ id: MAIN_ACCT, name: "Main Account", opening: null, openingDate: null }],
+      deposits: [], target: null, targets: [],
+      settings: { reminder: { enabled: false, time: "21:00" }, pinHash: null, pinSalt: null },
       updatedAt: new Date().toISOString()
     };
   }
+  function txAmt(x){ return (x.type === "withdraw" ? -1 : 1) * Math.abs(Number(x.amount) || 0); }
+  function isWithdraw(x){ return x.type === "withdraw"; }
   function normalizeData(raw){
     var d = blankData();
     if(raw && typeof raw === "object"){
       if(typeof raw.openingBalance === "number") d.openingBalance = raw.openingBalance;
       if(raw.openingDate) d.openingDate = raw.openingDate;
+      if(Array.isArray(raw.accounts) && raw.accounts.length){
+        d.accounts = raw.accounts.filter(function(a){ return a && a.name; }).map(function(a){
+          return { id: a.id || uid(), name: String(a.name).slice(0,40),
+            opening: typeof a.opening === "number" ? a.opening : null,
+            openingDate: a.openingDate || null };
+        });
+        if(!d.accounts.length) d.accounts = blankData().accounts;
+      } else {
+        // legacy: single opening balance becomes Main Account opening
+        d.accounts = [{ id: MAIN_ACCT, name: "Main Account",
+          opening: d.openingBalance, openingDate: d.openingDate }];
+      }
+      var acctIds = {}; d.accounts.forEach(function(a){ acctIds[a.id] = true; });
       if(Array.isArray(raw.deposits)){
         d.deposits = raw.deposits.filter(function(x){
           return x && x.date && isFinite(Number(x.amount));
         }).map(function(x){
           return {
             id: x.id || uid(), date: x.date, time: x.time || "00:00",
-            amount: Number(x.amount), note: x.note || "",
+            amount: Math.abs(Number(x.amount)), note: x.note || "",
+            type: x.type === "withdraw" ? "withdraw" : "deposit",
+            accountId: acctIds[x.accountId] ? x.accountId : d.accounts[0].id,
             createdAt: x.createdAt || null
           };
         });
       }
-      if(raw.target && isFinite(Number(raw.target.amount)) && isFinite(Number(raw.target.days))){
-        d.target = {
-          amount: Number(raw.target.amount), days: Math.max(1, Math.round(Number(raw.target.days))),
-          startDate: raw.target.startDate || todayStr(),
-          createdAt: raw.target.createdAt || null
-        };
+      var normTarget = function(t){
+        if(!t || !isFinite(Number(t.amount)) || !isFinite(Number(t.days))) return null;
+        return { id: t.id || uid(), name: t.name ? String(t.name).slice(0,40) : "My Goal",
+          amount: Number(t.amount), days: Math.max(1, Math.round(Number(t.days))),
+          startDate: t.startDate || todayStr(), createdAt: t.createdAt || null };
+      };
+      if(Array.isArray(raw.targets)) d.targets = raw.targets.map(normTarget).filter(Boolean);
+      if(!d.targets.length && raw.target){ var lt = normTarget(raw.target); if(lt) d.targets = [lt]; }
+      d.target = d.targets.length ? d.targets[0] : null;
+      if(raw.settings && typeof raw.settings === "object"){
+        var r = raw.settings.reminder || {};
+        d.settings.reminder = { enabled: !!r.enabled,
+          time: /^\d{2}:\d{2}$/.test(r.time || "") ? r.time : "21:00" };
+        if(raw.settings.pinHash) d.settings.pinHash = String(raw.settings.pinHash);
+        if(raw.settings.pinSalt) d.settings.pinSalt = String(raw.settings.pinSalt);
       }
+      // keep legacy opening mirror = main account opening
+      var main = d.accounts.filter(function(a){ return a.id === MAIN_ACCT; })[0] || d.accounts[0];
+      d.openingBalance = main.opening; d.openingDate = main.openingDate;
       if(raw.updatedAt) d.updatedAt = raw.updatedAt;
     }
     return d;
+  }
+  function syncMirrors(data){
+    data.target = data.targets && data.targets.length ? data.targets[0] : null;
+    var main = (data.accounts || []).filter(function(a){ return a.id === MAIN_ACCT; })[0] ||
+      (data.accounts || [])[0];
+    if(main){ data.openingBalance = main.opening; data.openingDate = main.openingDate; }
+    return data;
   }
   function sortedDeposits(data){
     return (data.deposits || []).slice().sort(function(a,b){
@@ -813,25 +960,42 @@ if (firebaseReady) {
       return String(a.createdAt||"") < String(b.createdAt||"") ? -1 : 1;
     });
   }
-  function opening(data){ return data.openingBalance == null ? 0 : Number(data.openingBalance); }
+  function opening(data){
+    if(data.accounts && data.accounts.length)
+      return data.accounts.reduce(function(s,a){ return s + (a.opening == null ? 0 : Number(a.opening)); }, 0);
+    return data.openingBalance == null ? 0 : Number(data.openingBalance);
+  }
+  function openingSet(data){
+    return (data.accounts || []).some(function(a){ return a.opening != null; });
+  }
+  function accountBalance(data, acctId){
+    var acct = (data.accounts || []).filter(function(a){ return a.id === acctId; })[0];
+    var sum = acct && acct.opening != null ? Number(acct.opening) : 0;
+    data.deposits.forEach(function(x){ if(x.accountId === acctId) sum += txAmt(x); });
+    return sum;
+  }
+  function accountName(data, acctId){
+    var a = (data.accounts || []).filter(function(x){ return x.id === acctId; })[0];
+    return a ? a.name : "Main Account";
+  }
   function balanceOn(data, dateStr){ // opening + deposits up to & including dateStr
     var sum = opening(data);
-    data.deposits.forEach(function(x){ if(x.date <= dateStr) sum += Number(x.amount); });
+    data.deposits.forEach(function(x){ if(x.date <= dateStr) sum += txAmt(x); });
     return sum;
   }
   function totalBalance(data){
     var sum = opening(data);
-    data.deposits.forEach(function(x){ sum += Number(x.amount); });
+    data.deposits.forEach(function(x){ sum += txAmt(x); });
     return sum;
   }
   function sumOn(data, dateStr){
     var sum = 0;
-    data.deposits.forEach(function(x){ if(x.date === dateStr) sum += Number(x.amount); });
+    data.deposits.forEach(function(x){ if(x.date === dateStr) sum += txAmt(x); });
     return sum;
   }
   function runningBalances(data){ // map id -> balance right after that deposit
     var map = {}, run = opening(data);
-    sortedDeposits(data).forEach(function(x){ run += Number(x.amount); map[x.id] = run; });
+    sortedDeposits(data).forEach(function(x){ run += txAmt(x); map[x.id] = run; });
     return map;
   }
 
@@ -880,7 +1044,7 @@ if (firebaseReady) {
     if(state.mode === "preview"){
       var local = normalizeData(JSON.parse(JSON.stringify(state.data)));
       if(mutator(local) === false){ done(); setSync("", syncedLabel()); return Promise.resolve(false); }
-      local.updatedAt = new Date().toISOString();
+      syncMirrors(local); local.updatedAt = new Date().toISOString();
       state.data = local;
       done(); setSync("", syncedLabel()); renderAll();
       if(successMsg) toast(successMsg + " (preview only)", "cat-check");
@@ -894,6 +1058,7 @@ if (firebaseReady) {
         var data = snap.exists() ? normalizeData(snap.data()) : blankData();
         if(mutator(data) === false) return data;
         applied = true;
+        syncMirrors(data);
         data.updatedAt = new Date().toISOString();
         tx.set(ref, data);
         return data;
@@ -957,6 +1122,7 @@ if (firebaseReady) {
     setSync(state.mode === "cloud" ? "ok" : "", syncedLabel());
     switchView("dashboard");
     renderAll();
+    maybeLock();
   }
   function authErrorText(err){
     var code = err && err.code ? String(err.code) : "";
@@ -1089,6 +1255,7 @@ if (firebaseReady) {
     if(state.unsub){ state.unsub(); state.unsub = null; }
     if(state.mode === "preview") return;
     state.mode = "none"; state.user = null; state.data = null; state.lastSynced = null;
+    pinUnlocked = false; reminderBridgeSig = "";
     setSignInBusy(false);
     showScreen("connect");
   }
@@ -1122,15 +1289,17 @@ if (firebaseReady) {
     return pad(d.getDate()) + " " + months[d.getMonth()] + " " + d.getFullYear();
   }
   function depositRow(x, balanceAfter, withActions){
-    return '<li class="dep">' + cat("cat-coin") +
+    var wd = isWithdraw(x);
+    return '<li class="dep">' + cat(wd ? "cat-delete" : "cat-coin") +
       '<div class="d-main"><div class="d-date">' + esc(fmtDateShort(x.date)) + '</div>' +
-      '<div class="d-meta">' + esc(fmtTime(x.time)) + (x.note ? "<br>" + esc(x.note) : "") + "</div></div>" +
-      '<div class="d-right"><div class="d-amt">+' + fmtTk(x.amount) + '</div>' +
+      '<div class="d-meta">' + esc(fmtTime(x.time)) + " · " + esc(accountName(state.data, x.accountId)) +
+      (x.note ? "<br>" + esc(x.note) : "") + "</div></div>" +
+      '<div class="d-right"><div class="d-amt' + (wd ? " wd" : "") + '">' + (wd ? "-" : "+") + fmtTk(x.amount) + '</div>' +
       (balanceAfter != null ? '<div class="d-bal">' + fmtTk(balanceAfter) + "</div>" : "") + "</div>" +
       (withActions
         ? '<div class="d-actions">' +
-          '<button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit deposit of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-edit") + "</button>" +
-          '<button class="mini-btn" type="button" data-del="' + esc(x.id) + '" aria-label="Delete deposit of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-delete") + "</button></div>"
+          '<button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit transaction of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-edit") + "</button>" +
+          '<button class="mini-btn" type="button" data-del="' + esc(x.id) + '" aria-label="Delete transaction of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-delete") + "</button></div>"
         : "") +
       "</li>";
   }
@@ -1149,14 +1318,14 @@ if (firebaseReady) {
       "</div>";
   }
 
-  function targetStats(data){
-    var t = data.target;
+  function targetStats(data, t){
+    t = t || (data.targets && data.targets[0]) || data.target;
     if(!t) return null;
     var today = todayStr();
     var endDate = addDays(t.startDate, t.days - 1);
     var saved = 0;
     data.deposits.forEach(function(x){
-      if(x.date >= t.startDate && x.date <= endDate) saved += Number(x.amount);
+      if(x.date >= t.startDate && x.date <= endDate) saved += txAmt(x);
     });
     var remain = Math.max(0, t.amount - saved);
     var daysPassed = Math.min(t.days, Math.max(0, diffDays(t.startDate, today) + 1));
@@ -1213,7 +1382,7 @@ if (firebaseReady) {
   function targetCardHtml(s, compact){
     var t = s.t;
     if(compact){
-      return '<div class="tm-label" style="font-weight:900;margin-bottom:10px">Active Target</div>' +
+      return '<div class="tm-label" style="font-weight:900;margin-bottom:10px">Active Target · ' + esc(t.name || "My Goal") + '</div>' +
         '<div class="target-mini">' + ringHtml(s.pct, false) +
         '<div><div class="tm-amt">' + fmtTk(t.amount) + '</div>' +
         '<div class="tm-sub">Target Amount</div>' +
@@ -1226,7 +1395,7 @@ if (firebaseReady) {
     var html =
       '<div class="card goal-card" style="margin-bottom:12px">' +
         '<svg class="goal-art" aria-hidden="true"><use href="#target-art"/></svg>' +
-        '<div><small>My Goal</small><div class="g-amt">' + fmtTk(t.amount) + '</div>' +
+        '<div><small>' + esc(t.name || "My Goal") + '</small><div class="g-amt">' + fmtTk(t.amount) + '</div>' +
         '<div class="g-active">' + esc(status) + " · " + esc(fmtDate(t.startDate)) + " → " + esc(fmtDate(s.endDate)) + "</div></div></div>" +
       '<div class="card">' + ringHtml(s.pct, true) +
         '<div class="saved-row"><div><strong>' + fmtTk(s.saved) + "</strong><small>Saved</small></div>" +
@@ -1260,10 +1429,10 @@ if (firebaseReady) {
     $("balToday").textContent = fmtTk(todaySum);
     $("balNew").textContent = fmtTk(total);
     $("balNewEq").textContent = fmtTk(prev + todaySum);
-    $("balTodayLine").textContent = "↑ + " + fmtTk(todaySum) + " today" +
-      (future !== 0 ? " · +" + fmtTk(future) + " future-dated" : "");
+    $("balTodayLine").textContent = (todaySum >= 0 ? "↑ + " : "↓ ") + fmtTk(todaySum) + " today (net)" +
+      (future !== 0 ? " · " + fmtTk(future) + " future-dated" : "");
 
-    $("openingPrompt").innerHTML = data.openingBalance == null
+    $("openingPrompt").innerHTML = !openingSet(data)
       ? '<div class="opening-banner">' + cat("cat-idea") +
         "<span>Set your opening balance first</span>" +
         '<button class="btn small" type="button" data-goto="settings">Set</button></div>'
@@ -1272,18 +1441,18 @@ if (firebaseReady) {
     var monthPrefix = today.slice(0,7);
     var monthSum = 0, monthCount = 0;
     data.deposits.forEach(function(x){
-      if(x.date.slice(0,7) === monthPrefix){ monthSum += Number(x.amount); monthCount++; }
+      if(x.date.slice(0,7) === monthPrefix){ monthSum += txAmt(x); if(!isWithdraw(x)) monthCount++; }
     });
     var prevMonthDate = parseDate(today); prevMonthDate.setDate(1); prevMonthDate.setMonth(prevMonthDate.getMonth() - 1);
     var prevPrefix = todayStr(prevMonthDate).slice(0,7), prevMonthSum = 0;
-    data.deposits.forEach(function(x){ if(x.date.slice(0,7) === prevPrefix) prevMonthSum += Number(x.amount); });
+    data.deposits.forEach(function(x){ if(x.date.slice(0,7) === prevPrefix) prevMonthSum += txAmt(x); });
     $("statMonth").textContent = fmtTk(monthSum);
     $("statMonthNote").textContent = prevMonthSum > 0
       ? (monthSum >= prevMonthSum ? "↑ +" : "↓ ") + Math.round((monthSum - prevMonthSum) / prevMonthSum * 100) + "% vs last month"
       : monthCount + (monthCount === 1 ? " deposit" : " deposits") + " this month";
 
     var dateSet = {};
-    data.deposits.forEach(function(x){ dateSet[x.date] = true; });
+    data.deposits.forEach(function(x){ if(!isWithdraw(x)) dateSet[x.date] = true; });
     var streak = 0, cursor = dateSet[today] ? today : addDays(today, -1);
     while(dateSet[cursor]){ streak++; cursor = addDays(cursor, -1); }
     $("statStreak").textContent = streak + (streak === 1 ? " day" : " days");
@@ -1292,14 +1461,15 @@ if (firebaseReady) {
       : "Deposit today to start one.";
 
     var totalDep = 0;
-    data.deposits.forEach(function(x){ totalDep += Number(x.amount); });
+    data.deposits.forEach(function(x){ if(!isWithdraw(x)) totalDep += Number(x.amount); });
     $("statTotal").textContent = fmtTk(totalDep);
     $("statTotalNote").textContent = data.deposits.length + (data.deposits.length === 1 ? " deposit" : " deposits") +
-      (data.openingBalance != null ? " + " + fmtTk(data.openingBalance) + " opening" : "");
+      (openingSet(data) ? " + " + fmtTk(opening(data)) + " opening" : "");
 
     var s = targetStats(data);
     $("dashTargetCard").innerHTML = s
-      ? targetCardHtml(s, true)
+      ? targetCardHtml(s, true) + (data.targets.length > 1
+          ? '<p class="hint" style="margin:8px 0 0">+ ' + (data.targets.length - 1) + ' more target(s) — tap View Details</p>' : "")
       : '<div style="font-weight:900;margin-bottom:8px">Active Target</div>' +
         '<p class="hint" style="margin:0 0 12px">No target yet — set one, like ৳50,000 in 60 days, and Minu shows your progress ring here.</p>' +
         '<button class="btn small" type="button" data-goto="target">' + cat("cat-target") + "Set a target</button>";
@@ -1321,7 +1491,7 @@ if (firebaseReady) {
     var recent = sortedDeposits(data).slice(-5).reverse();
     $("recentList").innerHTML = recent.length
       ? '<ul class="dep-list">' + recent.map(function(x){ return depositRow(x, balances[x.id], false); }).join("") + "</ul>"
-      : emptyState("cat-sleep", "No deposits yet. Your first one will appear here.", "Add your first deposit", "deposit");
+      : emptyState("cat-sleep", "No transactions yet. Your first one will appear here.", "Add your first deposit", "deposit");
   }
 
   function renderDeposit(){
@@ -1329,11 +1499,12 @@ if (firebaseReady) {
     var todays = sortedDeposits(data).filter(function(x){ return x.date === today; }).reverse();
     var balances = runningBalances(data);
     $("todaySummary").textContent = todays.length
-      ? "You've put in " + fmtTk(sumOn(data, today)) + " today across " + todays.length + (todays.length === 1 ? " deposit." : " deposits.")
+      ? "Net " + fmtTk(sumOn(data, today)) + " today across " + todays.length + (todays.length === 1 ? " transaction." : " transactions.")
       : "Nothing yet today — Minu is waiting by the coin jar.";
+    fillAccountSelect($("depAccount"), $("depAccount").value);
     $("todayList").innerHTML = todays.length
       ? '<ul class="dep-list">' + todays.map(function(x){ return depositRow(x, balances[x.id], true); }).join("") + "</ul>"
-      : emptyState("cat-sleep", "No deposit today yet.", null, null);
+      : emptyState("cat-sleep", "No transaction today yet.", null, null);
     updateDepositPreview();
   }
   function updateDepositPreview(){
@@ -1344,11 +1515,12 @@ if (firebaseReady) {
       box.innerHTML = cat("cat-idea") + "<p>Enter an amount and Minu will show your new balance before you save.</p>";
       return;
     }
+    var signed = depType === "withdraw" ? -amt : amt;
     var before = balanceOn(state.data, addDays(date, -1)) +
       state.data.deposits.filter(function(x){ return x.date === date; })
-        .reduce(function(a,x){ return a + Number(x.amount); }, 0);
-    var totalAfter = totalBalance(state.data) + amt;
-    box.innerHTML = cat("cat-coin") + "<p>Balance on " + esc(fmtDate(date)) + " becomes <b>" + fmtTk(before + amt) +
+        .reduce(function(a,x){ return a + txAmt(x); }, 0);
+    var totalAfter = totalBalance(state.data) + signed;
+    box.innerHTML = cat("cat-coin") + "<p>Balance on " + esc(fmtDate(date)) + " becomes <b>" + fmtTk(before + signed) +
       "</b> · overall new balance <b>" + fmtTk(totalAfter) + "</b>.</p>";
   }
 
@@ -1372,34 +1544,40 @@ if (firebaseReady) {
     if(histFilter === "month") list = list.filter(function(x){ return x.date.slice(0,7) === today.slice(0,7); });
     if(histFilter === "year") list = list.filter(function(x){ return x.date.slice(0,4) === today.slice(0,4); });
     if(sel.value) list = list.filter(function(x){ return x.date.slice(0,7) === sel.value; });
-    var sum = list.reduce(function(a,x){ return a + Number(x.amount); }, 0);
-    $("histTotalAmt").textContent = fmtTk(sum);
-    $("histTotalCount").textContent = list.length;
+    var depSum = list.reduce(function(a,x){ return a + (isWithdraw(x) ? 0 : Number(x.amount)); }, 0);
+    var wdSum = list.reduce(function(a,x){ return a + (isWithdraw(x) ? Number(x.amount) : 0); }, 0);
+    $("histTotalAmt").textContent = fmtTk(depSum);
+    $("histTotalWd").textContent = fmtTk(wdSum);
     $("historySummary").innerHTML = list.length
-      ? "<b>" + list.length + "</b> " + (list.length === 1 ? "deposit" : "deposits") + " · total <b>" + fmtTk(sum) + "</b>" +
-        (data.openingBalance != null && !sel.value ? " · opening " + fmtTk(data.openingBalance) + " · balance <b>" + fmtTk(totalBalance(data)) + "</b>" : "")
+      ? "<b>" + list.length + "</b> transactions · net <b>" + fmtTk(depSum - wdSum) + "</b>" +
+        (openingSet(data) && !sel.value ? " · opening " + fmtTk(opening(data)) + " · balance <b>" + fmtTk(totalBalance(data)) + "</b>" : "")
       : "";
     $("historyList").innerHTML = list.length
       ? '<ul class="dep-list">' + list.map(function(x){ return depositRow(x, balances[x.id], true); }).join("") + "</ul>"
       : emptyState("cat-sleep",
-          data.deposits.length ? "No deposits in this month." : "No deposits yet — history starts with your first one.",
+          data.deposits.length ? "No transactions in this period." : "No transactions yet — history starts with your first one.",
           "Add a deposit", "deposit");
   }
 
+  var editingTargetId = null;
   function renderTarget(){
-    var s = targetStats(state.data);
-    $("targetMain").innerHTML = s
-      ? targetCardHtml(s, false)
-      : '<div class="card">' + emptyState("cat-target",
-          "No target set yet. Try ৳50,000 in 30 days — Minu will break it into a friendly daily amount.",
-          null, null) + "</div>";
-    $("targetFormTitle").textContent = s ? "Change target" : "Set a target";
-    $("tgtRemoveBtn").classList.toggle("hidden", !s);
-    if(s && document.activeElement !== $("tgtAmount") && !$("tgtAmount").value){
-      $("tgtAmount").value = s.t.amount;
-      $("tgtDays").value = s.t.days;
-      $("tgtStart").value = s.t.startDate;
+    var data = state.data;
+    if(!data.targets.length){
+      $("targetMain").innerHTML = '<div class="card">' + emptyState("cat-target",
+        "No target set yet. Try ৳50,000 in 30 days — Minu will break it into a friendly daily amount.",
+        null, null) + "</div>";
+    } else {
+      $("targetMain").innerHTML = data.targets.map(function(t){
+        var s = targetStats(data, t);
+        return '<div class="target-item">' + targetCardHtml(s, false) +
+          '<div class="row two" style="margin-top:10px">' +
+          '<button class="btn secondary small" type="button" data-tedit="' + esc(t.id) + '">' + cat("cat-edit") + 'Edit</button>' +
+          '<button class="btn danger small" type="button" data-tdel="' + esc(t.id) + '">' + cat("cat-delete") + 'Delete</button>' +
+          "</div></div>";
+      }).join("");
     }
+    $("targetFormTitle").textContent = editingTargetId ? "Edit target" : "Add a target";
+    $("tgtCancelEditBtn").classList.toggle("hidden", !editingTargetId);
     updateTargetPreview();
   }
   function updateTargetPreview(){
@@ -1416,11 +1594,12 @@ if (firebaseReady) {
 
   function renderSettings(){
     var data = state.data;
-    if(document.activeElement !== $("openAmount")){
-      $("openAmount").value = data.openingBalance == null ? "" : data.openingBalance;
+    var openAcct = (data.accounts || []).filter(function(a){ return a.id === $("openAccount").value; })[0] || data.accounts[0];
+    if(openAcct && document.activeElement !== $("openAmount")){
+      $("openAmount").value = openAcct.opening == null ? "" : openAcct.opening;
     }
-    if(document.activeElement !== $("openDate")){
-      $("openDate").value = data.openingDate || todayStr();
+    if(openAcct && document.activeElement !== $("openDate")){
+      $("openDate").value = openAcct.openingDate || todayStr();
     }
     if(state.mode === "cloud" && state.user){
       var u = state.user;
@@ -1441,19 +1620,298 @@ if (firebaseReady) {
         '<span class="pro-pill">➜ Pro</span></div>';
       $("menuSyncSub").textContent = "Sign in to sync";
     }
-    $("menuOpeningSub").textContent = data.openingBalance == null
+    $("menuOpeningSub").textContent = !openingSet(data)
       ? "Set what was already in the bank"
-      : fmtTk(data.openingBalance) + (data.openingDate ? " · as of " + fmtDate(data.openingDate) : "");
+      : fmtTk(opening(data)) + " total opening · " + data.accounts.length + " account(s)";
     $("settingsSyncBtn").disabled = state.mode !== "cloud";
     $("disconnectBtn").disabled = state.mode !== "cloud";
+    fillAccountSelect($("openAccount"), $("openAccount").value);
+    renderAccounts(); renderReminderSettings(); renderPinSettings();
   }
+
+
+  /* ---------------- v3: accounts / badges / analytics / report ---------------- */
+  function fillAccountSelect(sel, keep){
+    if(!sel || !state.data) return;
+    var cur = keep || sel.value;
+    sel.innerHTML = state.data.accounts.map(function(a){
+      return '<option value="' + esc(a.id) + '">' + esc(a.name) + " · " + fmtTk(accountBalance(state.data, a.id)) + "</option>";
+    }).join("");
+    if(state.data.accounts.some(function(a){ return a.id === cur; })) sel.value = cur;
+  }
+  function streakInfo(data){
+    var set = {};
+    data.deposits.forEach(function(x){ if(!isWithdraw(x)) set[x.date] = true; });
+    var today = todayStr(), cur = 0, cursor = set[today] ? today : addDays(today, -1);
+    while(set[cursor]){ cur++; cursor = addDays(cursor, -1); }
+    var dates = Object.keys(set).sort(), longest = 0, run = 0, prev = null;
+    dates.forEach(function(d){
+      run = (prev && diffDays(prev, d) === 1) ? run + 1 : 1;
+      if(run > longest) longest = run;
+      prev = d;
+    });
+    return { current: cur, longest: longest, depositDays: dates.length };
+  }
+  function badgesFor(data){
+    var st = streakInfo(data);
+    var depCount = data.deposits.filter(function(x){ return !isWithdraw(x); }).length;
+    var totalDep = data.deposits.reduce(function(s,x){ return s + (isWithdraw(x) ? 0 : Number(x.amount)); }, 0);
+    var anyTargetDone = (data.targets || []).some(function(t){ var s = targetStats(data, t); return s && s.done; });
+    return [
+      { icon: "cat-coin", label: "First deposit", got: depCount >= 1 },
+      { icon: "cat-fire", label: "7-day streak", got: st.longest >= 7 },
+      { icon: "cat-fire", label: "30-day streak", got: st.longest >= 30 },
+      { icon: "cat-party", label: "100-day streak", got: st.longest >= 100 },
+      { icon: "cat-chart", label: "৳10,000 saved", got: totalDep >= 10000 },
+      { icon: "cat-chart", label: "৳50,000 saved", got: totalDep >= 50000 },
+      { icon: "cat-target", label: "Target reached", got: anyTargetDone },
+      { icon: "cat-check", label: "30 deposits", got: depCount >= 30 }
+    ];
+  }
+  function monthKey(offset){
+    var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset);
+    return todayStr(d).slice(0,7);
+  }
+  function monthStats(data, mk){
+    var dep = 0, wd = 0, count = 0, byDay = {};
+    data.deposits.forEach(function(x){
+      if(x.date.slice(0,7) !== mk) return;
+      count++;
+      if(isWithdraw(x)) wd += Number(x.amount); else dep += Number(x.amount);
+      byDay[x.date] = (byDay[x.date] || 0) + txAmt(x);
+    });
+    var bestDay = null, bestAmt = 0;
+    Object.keys(byDay).forEach(function(d){ if(byDay[d] > bestAmt){ bestAmt = byDay[d]; bestDay = d; } });
+    var p = mk.split("-"), daysInMonth = new Date(+p[0], +p[1], 0).getDate();
+    var isCurrent = mk === todayStr().slice(0,7);
+    var denom = isCurrent ? new Date().getDate() : daysInMonth;
+    return { dep: dep, wd: wd, net: dep - wd, count: count, bestDay: bestDay, bestAmt: bestAmt,
+      avgPerDay: denom ? (dep - wd) / denom : 0 };
+  }
+  function renderDashExtras(){
+    var data = state.data;
+    $("dashAccounts").innerHTML = '<div class="acct-row">' + data.accounts.map(function(a){
+      return '<div class="acct-card"><small>' + esc(a.name) + "</small><strong>" +
+        fmtTk(accountBalance(data, a.id)) + "</strong></div>";
+    }).join("") + "</div>";
+    var st = streakInfo(data);
+    $("dashBadges").innerHTML = "<h3>" + cat("cat-party") + "Streak & Badges</h3>" +
+      '<p class="hint" style="margin:0 0 10px">Current streak <b>' + st.current + " day(s)</b> · longest <b>" +
+      st.longest + " day(s)</b></p>" +
+      '<div class="badge-grid">' + badgesFor(data).map(function(b){
+        return '<div class="badge' + (b.got ? "" : " locked") + '">' + cat(b.icon) +
+          "<span>" + esc(b.label) + "</span></div>";
+      }).join("") + "</div>";
+    // analytics last 6 months net
+    var months = [], max = 1;
+    for(var i = 5; i >= 0; i--){
+      var mk = monthKey(-i), ms = monthStats(data, mk);
+      months.push({ mk: mk, net: ms.net });
+      if(Math.abs(ms.net) > max) max = Math.abs(ms.net);
+    }
+    var mNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    $("analyticsChart").innerHTML = '<div class="chart-bars">' + months.map(function(m){
+      var hgt = Math.max(4, Math.round(Math.abs(m.net) / max * 92));
+      return '<div class="chart-col"><span class="cv">' + fmtTk(m.net) + '</span>' +
+        '<div class="chart-bar' + (m.net < 0 ? " neg" : "") + '" style="height:' + hgt + 'px"></div>' +
+        "<small>" + mNames[+m.mk.slice(5,7) - 1] + "</small></div>";
+    }).join("") + '</div><p class="hint" style="margin:6px 0 0;text-align:center">Net saving per month (deposit − withdraw)</p>';
+  }
+  function renderAccounts(){
+    var data = state.data;
+    $("accountsList").innerHTML = data.accounts.map(function(a){
+      return '<div class="info-row" style="margin-bottom:8px">' + cat("cat-coin") +
+        "<div><small>" + esc(a.name) + (a.opening != null ? " · opening " + fmtTk(a.opening) : " · opening not set") +
+        "</small><strong>" + fmtTk(accountBalance(data, a.id)) + "</strong></div>" +
+        (data.accounts.length > 1
+          ? '<button class="mini-btn" type="button" data-acctdel="' + esc(a.id) + '" aria-label="Delete account ' + esc(a.name) + '" style="margin-left:auto">' + cat("cat-delete") + "</button>"
+          : "") + "</div>";
+    }).join("");
+  }
+  function renderReport(){
+    var data = state.data, sel = $("reportMonth");
+    var months = {};
+    data.deposits.forEach(function(x){ months[x.date.slice(0,7)] = true; });
+    months[todayStr().slice(0,7)] = true;
+    var keys = Object.keys(months).sort().reverse(), cur = sel.value;
+    var mNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    sel.innerHTML = keys.map(function(m){
+      var p = m.split("-");
+      return '<option value="' + m + '">' + mNames[+p[1]-1] + " " + p[0] + "</option>";
+    }).join("");
+    sel.value = keys.indexOf(cur) >= 0 ? cur : todayStr().slice(0,7);
+    var mk = sel.value, ms = monthStats(data, mk);
+    var pp = mk.split("-"), prevD = new Date(+pp[0], +pp[1] - 2, 1);
+    var prev = monthStats(data, todayStr(prevD).slice(0,7));
+    var vs = prev.net !== 0
+      ? ((ms.net - prev.net) >= 0 ? "↑ +" : "↓ ") + Math.round((ms.net - prev.net) / Math.abs(prev.net) * 100) + "% vs previous month"
+      : "No previous-month data to compare";
+    $("reportBody").innerHTML =
+      '<div class="report-grid">' +
+      '<div class="mini-stat"><small>Total deposit</small><strong>' + fmtTk(ms.dep) + "</strong></div>" +
+      '<div class="mini-stat"><small>Total withdraw</small><strong style="color:#f87171">' + fmtTk(ms.wd) + "</strong></div>" +
+      '<div class="mini-stat"><small>Net saved</small><strong>' + fmtTk(ms.net) + "</strong><span>" + esc(vs) + "</span></div>" +
+      '<div class="mini-stat"><small>Average / day</small><strong>' + fmtTk(Math.round(ms.avgPerDay)) + "</strong><span>" + ms.count + " transactions</span></div>" +
+      "</div>" +
+      '<p class="hint" style="margin:10px 0 0">Best day: <b>' +
+      (ms.bestDay ? esc(fmtDate(ms.bestDay)) + " · " + fmtTk(ms.bestAmt) : "—") + "</b></p>";
+  }
+
+  /* ---------------- v3: reminder ---------------- */
+  var reminderBridgeSig = "";
+  function depositedToday(data){
+    var today = todayStr();
+    return data.deposits.some(function(x){ return x.date === today && !isWithdraw(x); });
+  }
+  function updateReminderBridge(){
+    if(!state.data) return;
+    var r = state.data.settings.reminder;
+    var parts = (r.time || "21:00").split(":");
+    var done = depositedToday(state.data);
+    var sig = [r.enabled, r.time, done, todayStr()].join("|");
+    if(sig === reminderBridgeSig) return;
+    reminderBridgeSig = sig;
+    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.setReminder === "function"){
+      try{ window.MinuBankAndroid.setReminder(!!r.enabled, +parts[0], +parts[1], done); }catch(e){}
+    }
+  }
+  function renderReminderBanner(){
+    var box = $("reminderBanner");
+    if(!box || !state.data){ return; }
+    var r = state.data.settings.reminder;
+    var now = new Date(), parts = (r.time || "21:00").split(":");
+    var past = now.getHours() * 60 + now.getMinutes() >= (+parts[0]) * 60 + (+parts[1]);
+    box.innerHTML = (r.enabled && past && !depositedToday(state.data))
+      ? '<div class="opening-banner">' + cat("cat-history") +
+        "<span>Reminder: today's deposit is still pending</span>" +
+        '<button class="btn small" type="button" data-goto="deposit">Deposit</button></div>'
+      : "";
+  }
+  function renderReminderSettings(){
+    var r = state.data.settings.reminder;
+    $("reminderToggle").classList.toggle("on", !!r.enabled);
+    if(document.activeElement !== $("reminderTime")) $("reminderTime").value = r.time || "21:00";
+  }
+
+  /* ---------------- v3: PIN lock ---------------- */
+  var pinUnlocked = false, pinEntry = "";
+  function pinResetAllowed(){
+    try{ return localStorage.getItem("minubank_pin_reset") === "1"; }catch(e){ return false; }
+  }
+  function hashPin(pin, salt){
+    var text = salt + ":" + pin;
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+        return Array.from(new Uint8Array(buf)).map(function(b){
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      });
+    }
+    // fallback (non-secure context): simple FNV-style hash, still not plain
+    var h1 = 0x811c9dc5;
+    for(var i = 0; i < text.length; i++){ h1 ^= text.charCodeAt(i); h1 = Math.imul(h1, 0x01000193); }
+    return Promise.resolve("fnv" + (h1 >>> 0).toString(16));
+  }
+  function renderPinSettings(){
+    var has = !!state.data.settings.pinHash;
+    $("pinStatus").textContent = has
+      ? (pinResetAllowed()
+          ? "You signed in again after Forgot PIN — set a new PIN now (no old PIN needed)."
+          : "PIN lock is ON. The app asks for your PIN (or fingerprint) when it opens.")
+      : "PIN lock is OFF. Set a 4-digit PIN to lock MinuBank on open.";
+    $("pinCurrentWrap").classList.toggle("hidden", !(has && !pinResetAllowed()));
+    $("pinRemoveBtn").classList.toggle("hidden", !has);
+    $("pinSaveBtn").textContent = has ? "Change PIN" : "Save PIN";
+  }
+  function maybeLock(){
+    if(state.mode !== "cloud" || !state.data) return;
+    if(!state.data.settings.pinHash || pinUnlocked || pinResetAllowed()) return;
+    showLock();
+  }
+  function showLock(){
+    pinEntry = "";
+    var hasBio = !!(window.MinuBankAndroid && typeof window.MinuBankAndroid.unlockWithBiometric === "function");
+    $("lockScreen").innerHTML =
+      cat("cat-lock", "big") +
+      '<h2 style="margin:10px 0 4px">MinuBank Locked</h2>' +
+      '<p class="hint" style="margin:0">Enter your 4-digit PIN</p>' +
+      '<div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="pin-pad" id="pinPad">' +
+      [1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(function(k){
+        return k === "" ? "<span></span>"
+          : '<button type="button" data-pin="' + k + '">' + k + "</button>";
+      }).join("") + "</div>" +
+      (hasBio ? '<button class="btn secondary" type="button" id="bioBtn" style="margin-top:16px">Use fingerprint</button>' : "") +
+      '<button class="view-details" type="button" id="forgotPinBtn" style="margin-top:14px">Forgot PIN?</button>' +
+      '<p class="hint" id="lockMsg" style="margin:8px 0 0"></p>';
+    $("lockScreen").classList.remove("hidden");
+    $("pinPad").addEventListener("click", function(e){
+      var b = e.target.closest("[data-pin]");
+      if(!b) return;
+      var k = b.getAttribute("data-pin");
+      if(k === "⌫") pinEntry = pinEntry.slice(0, -1);
+      else if(pinEntry.length < 4) pinEntry += k;
+      drawPinDots();
+      if(pinEntry.length === 4) tryUnlock(pinEntry);
+    });
+    var bio = $("bioBtn");
+    if(bio) bio.addEventListener("click", function(){
+      try{ window.MinuBankAndroid.unlockWithBiometric(); }catch(e){}
+    });
+    $("forgotPinBtn").addEventListener("click", function(){
+      try{ localStorage.setItem("minubank_pin_reset", "1"); }catch(e){}
+      pinUnlocked = false;
+      $("lockScreen").classList.add("hidden");
+      if(auth) signOut(auth).catch(function(){});
+      toast("Sign in with Google again, then set a new PIN in Settings", "cat-lock");
+    });
+    if(hasBio){ try{ window.MinuBankAndroid.unlockWithBiometric(); }catch(e){} }
+  }
+  function drawPinDots(){
+    var dots = $("pinDots");
+    if(!dots) return;
+    Array.from(dots.children).forEach(function(d, i){
+      d.classList.toggle("full", i < pinEntry.length);
+    });
+  }
+  function unlockOk(){
+    pinUnlocked = true; pinEntry = "";
+    $("lockScreen").classList.add("hidden");
+    toast("Welcome back", "cat-check");
+  }
+  function tryUnlock(pin){
+    var s = state.data.settings;
+    hashPin(pin, s.pinSalt || "").then(function(h){
+      if(h === s.pinHash) unlockOk();
+      else {
+        pinEntry = ""; drawPinDots();
+        var m = $("lockMsg"); if(m) m.textContent = "Wrong PIN — try again.";
+      }
+    });
+  }
+  window.__minubankBiometricResult = function(ok, message){
+    if(ok) unlockOk();
+    else { var m = $("lockMsg"); if(m && message) m.textContent = message; }
+  };
 
   function renderAll(){
     if(!state.data) return;
     renderDashboard(); renderDeposit(); renderHistory(); renderTarget(); renderSettings();
+    renderDashExtras(); renderReport(); updateReminderBridge(); renderReminderBanner();
   }
 
   /* ---------------- actions: deposit / edit / delete ---------------- */
+  var depType = "deposit";
+  function setDepType(t){
+    depType = t;
+    $("typeDeposit").classList.toggle("active", t === "deposit");
+    $("typeWithdraw").classList.toggle("active", t === "withdraw");
+    $("depSaveBtn").innerHTML = cat(t === "withdraw" ? "cat-delete" : "cat-deposit") +
+      (t === "withdraw" ? "Save Withdraw" : "Save Deposit");
+    updateDepositPreview();
+  }
+  $("typeDeposit").addEventListener("click", function(){ setDepType("deposit"); });
+  $("typeWithdraw").addEventListener("click", function(){ setDepType("withdraw"); });
   $("depDate").value = todayStr();
   $("depTime").value = nowTimeStr();
   $("tgtStart").value = todayStr();
@@ -1480,14 +1938,15 @@ if (firebaseReady) {
     var method = $("depMethod").value;
     if(method) note = method + (note ? " · " + note : "");
     if(!isFinite(amt) || amt <= 0){ toast("Enter an amount above ৳0", "cat-idea"); return; }
-    if(!date){ toast("Pick the deposit date", "cat-idea"); return; }
-    var entry = { id: uid(), date: date, time: time, amount: Math.round(amt*100)/100, note: note, createdAt: new Date().toISOString() };
+    if(!date){ toast("Pick the date", "cat-idea"); return; }
+    var entry = { id: uid(), date: date, time: time, amount: Math.round(amt*100)/100, note: note,
+      type: depType, accountId: $("depAccount").value || MAIN_ACCT, createdAt: new Date().toISOString() };
     $("depSaveBtn").disabled = true;
     saveChange(function(data){
       if(data.deposits.some(function(x){ return x.id === entry.id; })) return false;
       data.deposits.push(entry);
-    }, "MinuBank deposit " + fmtTk(entry.amount) + " on " + date,
-       "Saved " + fmtTk(entry.amount) + " — new balance " + fmtTk(totalBalance(state.data) + entry.amount))
+    }, "MinuBank " + depType + " " + fmtTk(entry.amount) + " on " + date,
+       "Saved " + fmtTk(entry.amount) + " — new balance " + fmtTk(totalBalance(state.data) + txAmt(entry)))
     .then(function(){
       $("depAmount").value = ""; $("depNote").value = ""; $("depMethod").value = "";
       $("depDate").value = todayStr(); $("depTime").value = nowTimeStr();
@@ -1502,8 +1961,15 @@ if (firebaseReady) {
     var x = findDeposit(id);
     if(!x) return;
     openModal({
-      icon: "cat-edit", title: "Edit deposit", confirmLabel: "Save changes",
+      icon: "cat-edit", title: "Edit transaction", confirmLabel: "Save changes",
       bodyHtml:
+        '<label class="f"><span>Type</span><select id="editType">' +
+        '<option value="deposit"' + (!isWithdraw(x) ? " selected" : "") + '>Deposit</option>' +
+        '<option value="withdraw"' + (isWithdraw(x) ? " selected" : "") + '>Withdraw</option></select></label>' +
+        '<label class="f"><span>Bank Account</span><select id="editAccount">' +
+        state.data.accounts.map(function(a){
+          return '<option value="' + esc(a.id) + '"' + (a.id === x.accountId ? " selected" : "") + ">" + esc(a.name) + "</option>";
+        }).join("") + "</select></label>" +
         '<label class="f"><span>Amount (৳)</span><input type="number" id="editAmount" min="0.01" step="0.01" inputmode="decimal" value="' + esc(x.amount) + '"></label>' +
         '<div class="row two">' +
         '<label class="f"><span>Date</span><input type="date" id="editDate" aria-label="Edit deposit date" value="' + esc(x.date) + '"></label>' +
@@ -1518,15 +1984,17 @@ if (firebaseReady) {
       var amt = parseFloat($("editAmount").value);
       var date = $("editDate").value, time = $("editTime").value || "00:00";
       var note = $("editNote").value.trim();
+      var type = $("editType").value, acct = $("editAccount").value;
       if(!isFinite(amt) || amt <= 0 || !date){ toast("Amount and date are required", "cat-idea"); return; }
       closeModal();
       saveChange(function(data){
         var found = false;
         data.deposits.forEach(function(d){
-          if(d.id === id){ d.amount = Math.round(amt*100)/100; d.date = date; d.time = time; d.note = note; found = true; }
+          if(d.id === id){ d.amount = Math.round(amt*100)/100; d.date = date; d.time = time; d.note = note;
+            d.type = type; d.accountId = acct; found = true; }
         });
         return found;
-      }, "MinuBank edit deposit " + fmtTk(amt) + " on " + date, "Deposit updated")
+      }, "MinuBank edit transaction " + fmtTk(amt) + " on " + date, "Transaction updated")
       .catch(function(){});
     };
   }
@@ -1534,7 +2002,7 @@ if (firebaseReady) {
     var x = findDeposit(id);
     if(!x) return;
     openModal({
-      icon: "cat-delete", title: "Delete this deposit?", danger: true, confirmLabel: "Delete",
+      icon: "cat-delete", title: "Delete this transaction?", danger: true, confirmLabel: "Delete",
       body: fmtTk(x.amount) + " on " + fmtDate(x.date) + " at " + fmtTime(x.time) +
             (x.note ? " (" + x.note + ")" : "") + " will be removed and all balances recalculated. This syncs to your other devices too.",
       onConfirm: function(){
@@ -1542,7 +2010,7 @@ if (firebaseReady) {
           var before = data.deposits.length;
           data.deposits = data.deposits.filter(function(d){ return d.id !== id; });
           return data.deposits.length !== before;
-        }, "MinuBank delete deposit " + fmtTk(x.amount) + " on " + x.date, "Deposit deleted")
+        }, "MinuBank delete transaction " + fmtTk(x.amount) + " on " + x.date, "Transaction deleted")
         .catch(function(){});
       }
     });
@@ -1559,7 +2027,48 @@ if (firebaseReady) {
     var edit = e.target.closest("[data-edit]");
     if(edit){ editDeposit(edit.getAttribute("data-edit")); return; }
     var del = e.target.closest("[data-del]");
-    if(del){ deleteDeposit(del.getAttribute("data-del")); }
+    if(del){ deleteDeposit(del.getAttribute("data-del")); return; }
+    var te = e.target.closest("[data-tedit]");
+    if(te){
+      var t = state.data.targets.filter(function(x){ return x.id === te.getAttribute("data-tedit"); })[0];
+      if(t){
+        editingTargetId = t.id;
+        $("tgtName").value = t.name || ""; $("tgtAmount").value = t.amount;
+        $("tgtDays").value = t.days; $("tgtStart").value = t.startDate;
+        renderTarget();
+        $("targetFormCard").scrollIntoView({ behavior: "smooth" });
+      }
+      return;
+    }
+    var td = e.target.closest("[data-tdel]");
+    if(td){
+      var tid = td.getAttribute("data-tdel");
+      var tt = state.data.targets.filter(function(x){ return x.id === tid; })[0];
+      openModal({ icon: "cat-delete", title: "Delete this target?", danger: true, confirmLabel: "Delete target",
+        body: (tt ? (tt.name || "Target") + " · " + fmtTk(tt.amount) : "This target") +
+          " will be removed. Deposits and balance stay as they are.",
+        onConfirm: function(){
+          if(editingTargetId === tid) editingTargetId = null;
+          saveChange(function(data){
+            data.targets = data.targets.filter(function(x){ return x.id !== tid; });
+          }, "MinuBank delete target", "Target deleted").catch(function(){});
+        } });
+      return;
+    }
+    var ad = e.target.closest("[data-acctdel]");
+    if(ad){
+      var aid = ad.getAttribute("data-acctdel");
+      var used = state.data.deposits.some(function(x){ return x.accountId === aid; });
+      if(used){ toast("This account has transactions — it cannot be deleted", "cat-idea"); return; }
+      openModal({ icon: "cat-delete", title: "Delete this account?", danger: true, confirmLabel: "Delete account",
+        body: accountName(state.data, aid) + " will be removed.",
+        onConfirm: function(){
+          saveChange(function(data){
+            if(data.deposits.some(function(x){ return x.accountId === aid; })) return false;
+            data.accounts = data.accounts.filter(function(a){ return a.id !== aid; });
+          }, "MinuBank delete account", "Account deleted").catch(function(){});
+        } });
+    }
   });
   $("dashDepositBtn").addEventListener("click", function(){
     $("depDate").value = todayStr(); $("depTime").value = nowTimeStr();
@@ -1596,25 +2105,31 @@ if (firebaseReady) {
     if(!isFinite(amt) || amt <= 0 || !isFinite(days) || days < 1){
       toast("Enter a target amount and number of days", "cat-idea"); return;
     }
+    var name = $("tgtName").value.trim() || "My Goal";
+    var editId = editingTargetId;
     $("tgtSaveBtn").disabled = true;
     saveChange(function(data){
-      data.target = { amount: Math.round(amt*100)/100, days: days, startDate: start, createdAt: new Date().toISOString() };
-    }, "MinuBank target " + fmtTk(amt) + " in " + days + " days",
-       "Target set — " + fmtTk(Math.ceil(amt/days)) + " a day. Minu believes in you!")
-    .catch(function(){}).then(function(){ $("tgtSaveBtn").disabled = false; });
-  });
-  $("tgtRemoveBtn").addEventListener("click", function(){
-    openModal({
-      icon: "cat-delete", title: "Remove the target?", danger: true, confirmLabel: "Remove target",
-      body: "Your deposits and balance stay exactly as they are — only the target goes away.",
-      onConfirm: function(){
-        saveChange(function(data){ data.target = null; },
-          "MinuBank remove target", "Target removed").then(function(){
-            $("tgtAmount").value = ""; $("tgtDays").value = ""; $("tgtStart").value = todayStr();
-            renderTarget();
-          }).catch(function(){});
+      if(editId){
+        var found = false;
+        data.targets.forEach(function(t){
+          if(t.id === editId){ t.name = name; t.amount = Math.round(amt*100)/100; t.days = days; t.startDate = start; found = true; }
+        });
+        return found;
       }
-    });
+      data.targets.push({ id: uid(), name: name, amount: Math.round(amt*100)/100,
+        days: days, startDate: start, createdAt: new Date().toISOString() });
+    }, "MinuBank target " + name + " " + fmtTk(amt) + " in " + days + " days",
+       "Target saved — " + fmtTk(Math.ceil(amt/days)) + " a day. Minu believes in you!")
+    .then(function(){
+      editingTargetId = null;
+      $("tgtName").value = ""; $("tgtAmount").value = ""; $("tgtDays").value = ""; $("tgtStart").value = todayStr();
+      renderTarget();
+    }).catch(function(){}).then(function(){ $("tgtSaveBtn").disabled = false; });
+  });
+  $("tgtCancelEditBtn").addEventListener("click", function(){
+    editingTargetId = null;
+    $("tgtName").value = ""; $("tgtAmount").value = ""; $("tgtDays").value = ""; $("tgtStart").value = todayStr();
+    renderTarget();
   });
   $("openingForm").addEventListener("submit", function(e){
     e.preventDefault();
@@ -1622,13 +2137,160 @@ if (firebaseReady) {
     var date = $("openDate").value || todayStr();
     if(!isFinite(amt) || amt < 0){ toast("Enter the opening amount (৳0 is fine)", "cat-idea"); return; }
     $("openSaveBtn").disabled = true;
+    var acctId = $("openAccount").value || MAIN_ACCT;
     saveChange(function(data){
-      data.openingBalance = Math.round(amt*100)/100;
-      data.openingDate = date;
+      var a = data.accounts.filter(function(x){ return x.id === acctId; })[0] || data.accounts[0];
+      a.opening = Math.round(amt*100)/100;
+      a.openingDate = date;
     }, "MinuBank opening balance " + fmtTk(amt), "Opening balance saved")
     .then(function(){ switchView("dashboard"); })
     .catch(function(){}).then(function(){ $("openSaveBtn").disabled = false; });
   });
+
+
+  /* ---------------- v3 actions: reminder / PIN / accounts / import / report ---------------- */
+  function saveReminder(enabled, time){
+    reminderBridgeSig = "";
+    saveChange(function(data){
+      data.settings.reminder = { enabled: enabled, time: time };
+    }, "MinuBank reminder " + (enabled ? "on " + time : "off"),
+       enabled ? "Daily reminder on at " + fmtTime(time) : "Daily reminder off")
+    .catch(function(){});
+  }
+  $("reminderToggle").addEventListener("click", function(){
+    var r = state.data.settings.reminder;
+    saveReminder(!r.enabled, $("reminderTime").value || r.time || "21:00");
+  });
+  $("reminderTime").addEventListener("change", function(){
+    if(state.data.settings.reminder.enabled)
+      saveReminder(true, $("reminderTime").value || "21:00");
+  });
+
+  $("pinForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var newPin = $("pinNew").value.trim();
+    if(!/^\d{4}$/.test(newPin)){ toast("PIN must be exactly 4 digits", "cat-idea"); return; }
+    var has = !!state.data.settings.pinHash;
+    var checkCurrent = function(){
+      if(!has || pinResetAllowed()) return Promise.resolve(true);
+      return hashPin($("pinCurrent").value.trim(), state.data.settings.pinSalt || "")
+        .then(function(h){ return h === state.data.settings.pinHash; });
+    };
+    checkCurrent().then(function(ok){
+      if(!ok){ toast("Current PIN is wrong", "cat-sleep"); return; }
+      var salt = uid() + uid();
+      return hashPin(newPin, salt).then(function(hash){
+        return saveChange(function(data){
+          data.settings.pinHash = hash; data.settings.pinSalt = salt;
+        }, "MinuBank PIN updated", "PIN saved — MinuBank will lock on open");
+      }).then(function(){
+        pinUnlocked = true;
+        try{ localStorage.removeItem("minubank_pin_reset"); }catch(e){}
+        $("pinNew").value = ""; $("pinCurrent").value = "";
+        renderPinSettings();
+      });
+    }).catch(function(){});
+  });
+  $("pinRemoveBtn").addEventListener("click", function(){
+    var has = !!state.data.settings.pinHash;
+    if(!has) return;
+    var proceed = function(){
+      saveChange(function(data){
+        data.settings.pinHash = null; data.settings.pinSalt = null;
+      }, "MinuBank PIN removed", "PIN lock removed").then(function(){
+        try{ localStorage.removeItem("minubank_pin_reset"); }catch(e){}
+        renderPinSettings();
+      }).catch(function(){});
+    };
+    if(pinResetAllowed()){ proceed(); return; }
+    hashPin($("pinCurrent").value.trim(), state.data.settings.pinSalt || "").then(function(h){
+      if(h !== state.data.settings.pinHash){ toast("Enter your current PIN first", "cat-idea"); return; }
+      proceed();
+    });
+  });
+
+  $("accountForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("acctName").value.trim();
+    var openingAmt = parseFloat($("acctOpening").value);
+    if(!name){ toast("Give the account a name", "cat-idea"); return; }
+    if($("acctOpening").value !== "" && (!isFinite(openingAmt) || openingAmt < 0)){
+      toast("Opening balance cannot be negative", "cat-idea"); return;
+    }
+    var acct = { id: uid(), name: name.slice(0,40),
+      opening: $("acctOpening").value === "" ? null : Math.round(openingAmt*100)/100,
+      openingDate: todayStr() };
+    saveChange(function(data){ data.accounts.push(acct); },
+      "MinuBank add account " + name, "Account added: " + name)
+    .then(function(){ $("acctName").value = ""; $("acctOpening").value = ""; })
+    .catch(function(){});
+  });
+  $("openAccount").addEventListener("change", renderSettings);
+
+  $("importFile").addEventListener("change", function(){
+    var file = $("importFile").files && $("importFile").files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed;
+      try{ parsed = JSON.parse(String(reader.result)); }
+      catch(e){ toast("That file is not valid JSON", "cat-sleep"); $("importFile").value = ""; return; }
+      if(!parsed || typeof parsed !== "object" || !Array.isArray(parsed.deposits)){
+        toast("That does not look like a MinuBank backup", "cat-sleep");
+        $("importFile").value = ""; return;
+      }
+      var imported = normalizeData(parsed);
+      openModal({ icon: "cat-sync", title: "Restore this backup?", danger: true,
+        confirmLabel: "Replace my data",
+        body: "Backup has " + imported.deposits.length + " transaction(s), " +
+          imported.accounts.length + " account(s), " + imported.targets.length +
+          " target(s), balance " + fmtTk(totalBalance(imported)) +
+          ". Your current data will be replaced everywhere.",
+        onConfirm: function(){
+          saveChange(function(data){
+            var keep = data.settings;
+            Object.keys(data).forEach(function(k){ delete data[k]; });
+            Object.assign(data, imported);
+            // keep current PIN/reminder if backup has none set
+            if(!data.settings.pinHash && keep.pinHash){
+              data.settings.pinHash = keep.pinHash; data.settings.pinSalt = keep.pinSalt;
+            }
+          }, "MinuBank restore backup", "Backup restored — savings synced")
+          .catch(function(){});
+        } });
+      $("importFile").value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  $("reportMonth").addEventListener("change", renderReport);
+  $("reportCsvBtn").addEventListener("click", function(){
+    var mk = $("reportMonth").value;
+    var rows = [["Date","Time","Type","Account","Amount (BDT)","Note","Balance after"]];
+    var balances = runningBalances(state.data);
+    sortedDeposits(state.data).filter(function(x){ return x.date.slice(0,7) === mk; })
+      .forEach(function(x){
+        rows.push([x.date, x.time || "", isWithdraw(x) ? "Withdraw" : "Deposit",
+          accountName(state.data, x.accountId), txAmt(x),
+          String(x.note || "").replace(/"/g, '""'), balances[x.id]]);
+      });
+    var csv = rows.map(function(r){
+      return r.map(function(c){ return '"' + String(c) + '"'; }).join(",");
+    }).join("\n");
+    var filename = "minubank-report-" + mk + ".csv";
+    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.saveBackup === "function"){
+      window.MinuBankAndroid.saveBackup(filename, csv);
+      toast("Report saved to Downloads", "cat-chart");
+      return;
+    }
+    var blob = new Blob([csv], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("CSV report downloaded", "cat-chart");
+  });
+  $("reportPrintBtn").addEventListener("click", function(){ window.print(); });
 
   /* ---------------- boot ---------------- */
   if(firebaseReady){

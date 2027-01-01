@@ -21,8 +21,8 @@ android {
         applicationId = "com.akashrahman.minubank"
         minSdk = 23
         targetSdk = 35
-        versionCode = 6
-        versionName = "2.5"
+        versionCode = 7
+        versionName = "3.0"
     }
 
     // Stable signing: the debug keystore is committed base64-encoded
@@ -68,6 +68,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.biometric:biometric:1.1.0")
     // Native Google Sign-In (Credential Manager) for the login bridge.
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
