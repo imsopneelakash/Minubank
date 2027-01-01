@@ -1,0 +1,1619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>MinuBank — Daily Savings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#eaf4f0; --bg2:#dcefe7; --card:#ffffff; --card2:#f4faf7;
+    --ink:#17332c; --muted:#5d7a71; --line:#d3e5dc;
+    --teal:#0f766e; --teal-dark:#0b5a54; --teal-soft:#d9f0e9;
+    --coral:#f26d4d; --coral-soft:#ffe7de; --amber:#f5a623; --amber-soft:#fdf0d3;
+    --pink:#f7a8b8; --cat:#ffb26b; --cat-dark:#e8893b;
+    --danger:#c0392b; --danger-soft:#fdecea; --ok:#12805c;
+    --shadow:0 10px 30px rgba(15,90,80,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1a16; --bg2:#0e211b; --card:#142a23; --card2:#183129;
+      --ink:#e8f5f0; --muted:#9dbcb1; --line:#27453a;
+      --teal:#2dd4bf; --teal-dark:#14b8a6; --teal-soft:#173d35;
+      --coral:#ff8a6b; --coral-soft:#3d2a24; --amber:#fbbf24; --amber-soft:#3a3018;
+      --danger:#ff8a7a; --danger-soft:#3d2320; --ok:#4ade80;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,[role="button"],select,summary{min-height:2.75rem}
+  input:not([type="checkbox"],[type="radio"]){min-height:2.9rem}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+  .hidden{display:none!important}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky;top:0;z-index:40;background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{display:flex;align-items:center;gap:12px;padding:10px 0}
+  .logo-cat{width:52px;height:52px;flex:0 0 auto}
+  .brand h1{margin:0;font-size:1.55rem;font-weight:900;letter-spacing:-.02em;line-height:1}
+  .brand h1 .bank{color:var(--teal)}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:.86rem;font-weight:700;font-family:"Hind Siliguri","Nunito",sans-serif}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .sync-pill{
+    display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);font-size:.82rem;font-weight:800;color:var(--muted);
+    max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sync-dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+  .sync-pill.ok .sync-dot{background:var(--ok)}
+  .sync-pill.err .sync-dot{background:var(--danger)}
+  .sync-pill.busy .sync-dot{background:var(--amber);animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{opacity:.35}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.sync-pill.busy .sync-dot{animation:none}html{scroll-behavior:auto}}
+  .icon-btn{
+    width:44px;height:44px;border-radius:14px;border:1px solid var(--line);
+    background:var(--card);display:grid;place-items:center;padding:6px;
+  }
+  .icon-btn svg{width:30px;height:30px}
+
+  /* ---------- nav ---------- */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:var(--card);border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  nav.tabs .tabs-in{display:grid;grid-template-columns:repeat(5,1fr);max-width:1120px;margin:0 auto}
+  nav.tabs button{
+    background:none;border:none;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;
+    font-size:.74rem;font-weight:800;color:var(--muted);border-radius:0;min-height:60px;
+  }
+  nav.tabs button svg{width:34px;height:34px}
+  nav.tabs button.active{color:var(--teal)}
+  nav.tabs button.active .tab-cat{background:var(--teal-soft)}
+  .tab-cat{border-radius:14px;padding:2px 10px;display:grid;place-items:center}
+  @media (min-width:860px){
+    nav.tabs{position:sticky;top:73px;bottom:auto;border-top:none;border-bottom:1px solid var(--line);padding-bottom:0}
+    nav.tabs .tabs-in{display:flex;gap:6px;padding:8px 16px}
+    nav.tabs button{flex-direction:row;gap:8px;padding:6px 16px 6px 8px;border-radius:999px;min-height:48px;font-size:.95rem}
+    nav.tabs button svg{width:32px;height:32px}
+    nav.tabs button.active{background:var(--teal-soft)}
+    nav.tabs button.active .tab-cat{background:transparent}
+  }
+  main{padding:20px 0 120px}
+  @media (min-width:860px){main{padding-bottom:48px}}
+  .view{display:none}
+  .view.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.view.active{animation:none}}
+  h2.view-title{margin:2px 0 4px;font-size:1.5rem;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  h2.view-title svg{width:42px;height:42px}
+  .view-sub{margin:0 0 18px;color:var(--muted);font-weight:700}
+
+  /* ---------- cards & forms ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 6px;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:9px}
+  .card h3 svg{width:34px;height:34px;flex:0 0 auto}
+  .card .hint{margin:0 0 14px;color:var(--muted);font-weight:600;font-size:.92rem;line-height:1.5}
+  .grid{display:grid;gap:16px}
+  @media (min-width:860px){.grid.cols-2{grid-template-columns:1fr 1fr}.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+  label.f{display:block;font-weight:800;font-size:.9rem;margin:0 0 14px}
+  label.f span{display:block;margin-bottom:6px}
+  label.f small{display:block;margin-top:6px;color:var(--muted);font-weight:600;line-height:1.45}
+  input[type="text"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
+    width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);
+    font-weight:700;font-size:1rem;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--teal-soft)}
+  .row{display:grid;gap:14px}
+  @media (min-width:560px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    border:none;border-radius:16px;padding:13px 22px;font-weight:900;font-size:1rem;
+    background:var(--teal);color:#fff;min-height:52px;text-decoration:none;
+  }
+  @media (prefers-color-scheme: dark){.btn{color:#06231e}}
+  .btn svg{width:30px;height:30px}
+  .btn:hover{background:var(--teal-dark)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.secondary{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
+  .btn.secondary:hover{background:var(--teal-soft)}
+  .btn.coral{background:var(--coral);color:#fff}
+  .btn.danger{background:var(--danger-soft);color:var(--danger);border:1.5px solid var(--danger)}
+  .btn.block{width:100%}
+  .btn.small{min-height:44px;padding:8px 16px;font-size:.92rem;border-radius:13px}
+  .btn.small svg{width:24px;height:24px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+  .chips button{
+    border:1.5px solid var(--line);background:var(--amber-soft);border-radius:999px;
+    padding:8px 16px;font-weight:900;min-height:42px;color:var(--ink);
+  }
+  .chips button:hover{border-color:var(--amber)}
+  .check{display:flex;gap:11px;align-items:flex-start;font-weight:700;line-height:1.45;padding:8px 0;cursor:pointer}
+  .check input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--teal)}
+  .check small{display:block;color:var(--muted);font-weight:600}
+  .alert{border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.55;margin:0 0 16px;display:flex;gap:12px;align-items:flex-start}
+  .alert svg{width:38px;height:38px;flex:0 0 auto}
+  .alert.warn{background:var(--amber-soft);border:1px solid var(--amber)}
+  .alert.err{background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger)}
+  .alert.info{background:var(--teal-soft);border:1px solid var(--teal)}
+  .alert p{margin:0}
+  .alert .btn{margin-top:10px}
+
+  /* ---------- connect ---------- */
+  .connect-grid{display:grid;gap:18px;align-items:start}
+  @media (min-width:920px){.connect-grid{grid-template-columns:1.05fr .95fr}}
+  .hero-cat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px 0}
+  .hero-cat .big-cat{width:min(240px,62vw);height:auto}
+  .hero-cat h2{margin:6px 0 6px;font-size:1.7rem;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+  .hero-cat p{margin:0;color:var(--muted);font-weight:700;line-height:1.6;max-width:46ch}
+  .steps{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px;text-align:left;width:100%}
+  .steps li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;font-weight:700;line-height:1.55}
+  .steps li svg{width:40px;height:40px;flex:0 0 auto}
+  .steps b{color:var(--teal)}
+  .steps code{background:var(--teal-soft);padding:1px 7px;border-radius:7px;font-family:ui-monospace,monospace;font-size:.92em;white-space:nowrap}
+  .token-row{position:relative}
+  .token-row input{padding-right:86px}
+  .token-row button{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    border:none;background:var(--teal-soft);color:var(--teal);font-weight:900;
+    border-radius:10px;padding:0 14px;min-height:38px;font-size:.88rem;
+  }
+
+  /* ---------- dashboard ---------- */
+  .balance-card{
+    background:var(--teal-dark);color:#eafff8;border:none;position:relative;overflow:hidden;
+  }
+  @media (prefers-color-scheme: dark){.balance-card{background:#0d3d36}}
+  .balance-card .paws{position:absolute;inset:0;opacity:.13;pointer-events:none}
+  .balance-card .bc-in{position:relative}
+  .balance-card .bc-label{font-weight:800;opacity:.85;display:flex;align-items:center;gap:9px;font-size:.95rem}
+  .balance-card .bc-label svg{width:38px;height:38px}
+  .balance-big{font-size:clamp(2.3rem,8vw,3.4rem);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:4px 0 16px;word-break:break-word}
+  .equation{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:16px;padding:14px}
+  .equation .eq{text-align:center;min-width:0}
+  .equation .eq small{display:block;font-weight:800;opacity:.8;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
+  .equation .eq strong{display:block;font-size:clamp(.98rem,3.6vw,1.3rem);font-weight:900;word-break:break-word}
+  .equation .op{font-size:1.4rem;font-weight:900;opacity:.85}
+  .stat{text-align:left}
+  .stat .s-label{color:var(--muted);font-weight:800;font-size:.86rem;display:flex;align-items:center;gap:8px}
+  .stat .s-label svg{width:32px;height:32px}
+  .stat .s-value{font-size:1.65rem;font-weight:900;margin-top:4px;word-break:break-word}
+  .stat .s-note{color:var(--muted);font-weight:700;font-size:.88rem;margin-top:2px}
+  .progress{height:16px;border-radius:999px;background:var(--teal-soft);overflow:hidden;margin:12px 0 8px}
+  .progress > div{height:100%;background:var(--teal);border-radius:999px;transition:width .4s ease;min-width:0}
+  @media (prefers-reduced-motion: reduce){.progress>div{transition:none}}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px}
+  .chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+  .chart .bar-val{font-size:.72rem;font-weight:900;color:var(--muted);white-space:nowrap}
+  .chart .bar{width:min(38px,80%);border-radius:10px 10px 4px 4px;background:var(--teal);min-height:4px}
+  .chart .bar.zero{background:var(--line)}
+  .chart .bar.today{background:var(--coral)}
+  .chart .bar-day{font-size:.76rem;font-weight:800;color:var(--muted)}
+  .empty{text-align:center;padding:22px 10px;color:var(--muted);font-weight:700;line-height:1.6}
+  .empty svg{width:84px;height:84px;margin-bottom:6px}
+  .empty p{margin:0 0 14px}
+
+  /* ---------- lists ---------- */
+  .dep-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .dep{
+    display:flex;gap:13px;align-items:center;background:var(--card2);
+    border:1px solid var(--line);border-radius:16px;padding:12px 14px;
+  }
+  .dep > svg{width:46px;height:46px;flex:0 0 auto}
+  .dep .d-main{flex:1;min-width:0}
+  .dep .d-amt{font-weight:900;font-size:1.12rem}
+  .dep .d-meta{color:var(--muted);font-weight:700;font-size:.87rem;line-height:1.45;word-break:break-word}
+  .dep .d-bal{text-align:right;flex:0 0 auto}
+  .dep .d-bal small{display:block;color:var(--muted);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+  .dep .d-bal strong{font-weight:900}
+  .dep .d-actions{display:flex;gap:6px;flex:0 0 auto}
+  .mini-btn{
+    width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    display:grid;place-items:center;padding:5px;font-size:1rem;
+  }
+  .mini-btn svg{width:28px;height:28px}
+  @media (max-width:560px){
+    .dep{flex-wrap:wrap}
+    .dep .d-bal{order:3;width:100%;text-align:left;display:flex;gap:8px;align-items:baseline;padding-left:59px}
+  }
+  .ideas{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+  .ideas li{display:flex;gap:12px;align-items:flex-start;font-weight:700;line-height:1.6;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:12px 14px}
+  .ideas li svg{width:38px;height:38px;flex:0 0 auto}
+  .ideas strong{color:var(--teal)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (min-width:760px){.kv{grid-template-columns:repeat(4,1fr)}}
+  .kv .cell{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:13px 14px}
+  .kv small{display:block;color:var(--muted);font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  .kv strong{display:block;font-size:1.28rem;font-weight:900;margin-top:3px;word-break:break-word}
+  .pace{font-weight:900}
+  .pace.ahead{color:var(--ok)} .pace.behind{color:var(--coral)}
+
+  /* ---------- modal & toast ---------- */
+  .modal-back{
+    position:fixed;inset:0;background:rgba(8,30,25,.55);z-index:80;
+    display:grid;place-items:end center;padding:14px;
+    padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  @media (min-width:700px){.modal-back{place-items:center}}
+  .modal{background:var(--card);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:1.25rem;font-weight:900;display:flex;gap:10px;align-items:center}
+  .modal h3 svg{width:42px;height:42px}
+  .modal p{color:var(--muted);font-weight:700;line-height:1.6}
+  .modal .m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .modal .m-actions .btn{flex:1}
+  #toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);z-index:90;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);font-weight:800;border-radius:999px;
+    padding:12px 20px;opacity:0;pointer-events:none;transition:.25s ease;
+    max-width:min(92vw,560px);text-align:center;line-height:1.45;box-shadow:var(--shadow);
+    display:flex;gap:9px;align-items:center;
+  }
+  #toast svg{width:30px;height:30px;flex:0 0 auto}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (min-width:860px){#toast{bottom:28px}}
+  .loading{text-align:center;padding:70px 16px;color:var(--muted);font-weight:800}
+  .loading svg{width:110px;height:110px;animation:bob 1s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+  @media (prefers-reduced-motion: reduce){.loading svg{animation:none}}
+  footer{color:var(--muted);font-weight:700;font-size:.87rem;text-align:center;padding:8px 16px 26px;line-height:1.6}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+</style>
+</head>
+<body>
+
+<!-- ======== CAT ICON SET (every icon is a cat) ======== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="catBase">
+      <path d="M15 26 L17 9 L31 18 Z" fill="var(--cat)"/>
+      <path d="M49 26 L47 9 L33 18 Z" fill="var(--cat)"/>
+      <path d="M18.5 22 L19.5 14 L26 18.5 Z" fill="var(--pink)"/>
+      <path d="M45.5 22 L44.5 14 L38 18.5 Z" fill="var(--pink)"/>
+      <ellipse cx="32" cy="38" rx="21" ry="19" fill="var(--cat)"/>
+      <path d="M26 21 v5 M32 20 v6 M38 21 v5" stroke="var(--cat-dark)" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="24.5" cy="37" r="2.7" fill="#33241a"/>
+      <circle cx="39.5" cy="37" r="2.7" fill="#33241a"/>
+      <circle cx="25.4" cy="36" r=".9" fill="#fff"/>
+      <circle cx="40.4" cy="36" r=".9" fill="#fff"/>
+      <path d="M29.6 43 h4.8 l-2.4 3 z" fill="#e56b8c"/>
+      <path d="M32 46 q0 3 -4 3 M32 46 q0 3 4 3" fill="none" stroke="#33241a" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M8 40 h9 M9.5 46 l8.5-1.6 M56 40 h-9 M54.5 46 L46 44.4" stroke="#b98a5e" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="18" cy="45" r="3.4" fill="var(--pink)" opacity=".65"/>
+      <circle cx="46" cy="45" r="3.4" fill="var(--pink)" opacity=".65"/>
+    </g>
+    <g id="badgeBase"><circle cx="48" cy="48" r="14" fill="var(--teal)" stroke="var(--card)" stroke-width="3"/></g>
+  </defs>
+
+  <symbol id="cat-logo" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--amber)" stroke="var(--card)" stroke-width="3"/>
+    <text x="48" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#7a4d00" font-family="Nunito,sans-serif">৳</text>
+  </symbol>
+  <symbol id="cat-home" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <path d="M41 49 l7-6.5 L55 49 v6.5 h-4.6 v-4.4 h-4.8 v4.4 H41 Z" fill="#fff"/>
+  </symbol>
+  <symbol id="cat-deposit" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--amber)" stroke="var(--card)" stroke-width="3"/>
+    <path d="M48 41.5 v13 M41.5 48 h13" stroke="#7a4d00" stroke-width="3.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cat-history" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <circle cx="48" cy="48" r="8.6" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <path d="M48 43.4 V48 l3.4 2.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cat-target" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--coral)" stroke="var(--card)" stroke-width="3"/>
+    <circle cx="48" cy="48" r="8.6" fill="#fff"/>
+    <circle cx="48" cy="48" r="4.4" fill="var(--coral)"/>
+  </symbol>
+  <symbol id="cat-settings" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <ellipse cx="48" cy="51.5" rx="5.4" ry="4.3" fill="#fff"/>
+    <circle cx="41.8" cy="45.8" r="2.3" fill="#fff"/><circle cx="46" cy="43.4" r="2.3" fill="#fff"/>
+    <circle cx="50.4" cy="43.4" r="2.3" fill="#fff"/><circle cx="54.2" cy="45.8" r="2.3" fill="#fff"/>
+  </symbol>
+  <symbol id="cat-sync" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <path d="M55.5 44.5 a8 8 0 1 0 1.6 6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M57.6 39.6 v5.6 h-5.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cat-coin" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--amber)" stroke="var(--card)" stroke-width="3"/>
+    <text x="48" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#7a4d00" font-family="Nunito,sans-serif">৳</text>
+  </symbol>
+  <symbol id="cat-chart" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <path d="M42.5 55 v-6 M48 55 V44 M53.5 55 v-9" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cat-fire" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--coral)" stroke="var(--card)" stroke-width="3"/>
+    <path d="M48 40.5 c2.8 3.4 5 5.6 5 8.6 a5 5 0 1 1 -10 0 c0-1.8.8-3.2 1.9-4.7.5 1.2 1.2 2 2.1 2.5-.4-2.4.1-4.6 1-6.4z" fill="#fff"/>
+  </symbol>
+  <symbol id="cat-edit" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <path d="M43 53.5 l1.2-4.6 7.6-7.6 3.4 3.4-7.6 7.6 Z M51 42.6 l1.4-1.4 a2.4 2.4 0 0 1 3.4 3.4 l-1.4 1.4" fill="#fff"/>
+  </symbol>
+  <symbol id="cat-delete" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--danger)" stroke="var(--card)" stroke-width="3"/>
+    <path d="M43.5 43.5 l9 9 M52.5 43.5 l-9 9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cat-idea" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <circle cx="48" cy="48" r="14" fill="var(--amber)" stroke="var(--card)" stroke-width="3"/>
+    <path d="M48 40.5 a5.6 5.6 0 0 1 3.4 10 c-.8.7-1.2 1.4-1.4 2.5 h-4 c-.2-1.1-.6-1.8-1.4-2.5 a5.6 5.6 0 0 1 3.4-10z" fill="#fff"/>
+    <path d="M45.8 56.4 h4.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="cat-lock" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <rect x="42.4" y="47" width="11.2" height="8.6" rx="2" fill="#fff"/>
+    <path d="M44.8 47 v-2.2 a3.2 3.2 0 0 1 6.4 0 V47" fill="none" stroke="#fff" stroke-width="2.6"/>
+    <circle cx="48" cy="51.3" r="1.7" fill="var(--teal)"/>
+  </symbol>
+  <symbol id="cat-check" viewBox="0 0 64 64">
+    <use href="#catBase"/><use href="#badgeBase"/>
+    <path d="M42.8 48.4 l3.6 3.6 6.8-7.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cat-sleep" viewBox="0 0 64 64">
+    <path d="M15 26 L17 9 L31 18 Z" fill="var(--cat)"/>
+    <path d="M49 26 L47 9 L33 18 Z" fill="var(--cat)"/>
+    <path d="M18.5 22 L19.5 14 L26 18.5 Z" fill="var(--pink)"/>
+    <path d="M45.5 22 L44.5 14 L38 18.5 Z" fill="var(--pink)"/>
+    <ellipse cx="32" cy="38" rx="21" ry="19" fill="var(--cat)"/>
+    <path d="M20.5 37 q4 3.4 8 0 M35.5 37 q4 3.4 8 0" fill="none" stroke="#33241a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M29.6 43 h4.8 l-2.4 3 z" fill="#e56b8c"/>
+    <path d="M32 46 q0 3 -4 3 M32 46 q0 3 4 3" fill="none" stroke="#33241a" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="47" y="18" font-size="13" font-weight="900" fill="var(--muted)" font-family="Nunito,sans-serif">z</text>
+    <text x="54" y="10" font-size="10" font-weight="900" fill="var(--muted)" font-family="Nunito,sans-serif">z</text>
+  </symbol>
+  <symbol id="cat-party" viewBox="0 0 64 64">
+    <use href="#catBase"/>
+    <path d="M32 2 l7 14 H25 Z" fill="var(--coral)"/>
+    <circle cx="32" cy="3.4" r="3.2" fill="var(--amber)"/>
+    <path d="M27.6 10.5 h8.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap top-in">
+    <svg class="logo-cat" aria-hidden="true"><use href="#cat-logo"/></svg>
+    <div class="brand">
+      <h1>Minu<span class="bank">Bank</span></h1>
+      <p>আপনার প্রতিদিনের সঞ্চয়</p>
+    </div>
+    <div class="top-right">
+      <span class="sync-pill hidden" id="syncPill"><span class="sync-dot"></span><span id="syncText">Not connected</span></span>
+      <button class="icon-btn hidden" id="refreshBtn" type="button" aria-label="Sync now from GitHub" title="Sync now">
+        <svg aria-hidden="true"><use href="#cat-sync"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ CONNECT SCREEN ============ -->
+<section id="connectScreen" class="wrap">
+  <main style="padding-top:22px">
+    <div class="connect-grid">
+      <div class="hero-cat">
+        <svg class="big-cat" viewBox="0 0 64 64" role="img" aria-label="Minu the cat holding a coin"><use href="#cat-logo"/></svg>
+        <h2>Minu keeps your savings<br>in your own GitHub</h2>
+        <p>Your deposits, balance and target live in a private GitHub repository — so the same account shows up on your phone, computer, everywhere. Connect once on each device.</p>
+        <ol class="steps">
+          <li><svg aria-hidden="true"><use href="#cat-lock"/></svg><span><b>1. Private data repo:</b> your savings are stored as <code>data.json</code> inside the private repo <code>minubank-data</code>. Only you can see it. The public <code>minubank</code> repo holds only this app's code — no money data.</span></li>
+          <li><svg aria-hidden="true"><use href="#cat-settings"/></svg><span><b>2. Make a token:</b> on GitHub go to <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Choose <b>Only select repositories → minubank-data</b>, then under <b>Repository permissions</b> set <b>Contents: Read and write</b>. Nothing else.</span></li>
+          <li><svg aria-hidden="true"><use href="#cat-check"/></svg><span><b>3. Paste it here</b> (never in chat). MinuBank checks the repo, creates <code>data.json</code> if needed, and from then on every deposit you save is committed to GitHub and syncs to your other devices.</span></li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>Connect GitHub</h3>
+        <p class="hint">This is your login. The token stays on this device only and is sent only to GitHub.</p>
+        <div id="connectError"></div>
+        <form id="connectForm">
+          <div class="row two">
+            <label class="f"><span>GitHub username</span>
+              <input type="text" id="ghOwner" value="imsopneelakash" autocomplete="username" required>
+            </label>
+            <label class="f"><span>Private data repo</span>
+              <input type="text" id="ghRepo" value="minubank-data" required>
+            </label>
+          </div>
+          <label class="f"><span>Fine-grained token</span>
+            <span class="token-row">
+              <input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off" required>
+              <button type="button" id="toggleToken">Show</button>
+            </span>
+            <small>Scoped to the <b>minubank-data</b> repo only, with Contents read &amp; write. If a device is lost, revoke the token on GitHub and your savings stay safe.</small>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="rememberToken" checked>
+            <span>Remember on this device<small>So you don't paste the token every time. Untick on a shared computer.</small></span>
+          </label>
+          <button class="btn block" type="submit" id="connectBtn">
+            <svg aria-hidden="true"><use href="#cat-logo"/></svg>Connect &amp; sync
+          </button>
+        </form>
+        <div style="margin-top:14px;display:grid;gap:10px">
+          <button class="btn secondary block" type="button" id="previewBtn">
+            <svg aria-hidden="true"><use href="#cat-home"/></svg>Preview without connecting
+          </button>
+          <button class="btn danger block hidden" type="button" id="forgetSavedBtn">
+            <svg aria-hidden="true"><use href="#cat-delete"/></svg>Forget saved token on this device
+          </button>
+        </div>
+        <p class="hint" style="margin:14px 0 0">Preview starts blank and keeps nothing after you close the page — connect GitHub to save for real.</p>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ LOADING ============ -->
+<section id="loadingScreen" class="wrap hidden">
+  <div class="loading">
+    <svg aria-hidden="true"><use href="#cat-sync"/></svg>
+    <p id="loadingText">Minu is fetching your savings from GitHub…</p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appScreen" class="hidden">
+  <nav class="tabs" aria-label="MinuBank modules">
+    <div class="tabs-in">
+      <button type="button" data-view="dashboard" class="active"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-home"/></svg></span>Dashboard</button>
+      <button type="button" data-view="deposit"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-deposit"/></svg></span>Deposit</button>
+      <button type="button" data-view="history"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-history"/></svg></span>History</button>
+      <button type="button" data-view="target"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-target"/></svg></span>Target</button>
+      <button type="button" data-view="settings"><span class="tab-cat"><svg aria-hidden="true"><use href="#cat-settings"/></svg></span>Settings</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div id="previewBanner" class="alert warn hidden">
+      <svg aria-hidden="true"><use href="#cat-sleep"/></svg>
+      <div>
+        <p><b>Preview mode.</b> Nothing here is saved — entries disappear when you close the page. Connect GitHub to keep and sync your savings.</p>
+        <button class="btn small" type="button" id="bannerConnectBtn"><svg aria-hidden="true"><use href="#cat-sync"/></svg>Connect GitHub</button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="view active" id="view-dashboard">
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-home"/></svg>Dashboard</h2>
+      <p class="view-sub" id="dashDateLine"></p>
+      <div id="openingPrompt"></div>
+      <div class="grid">
+        <div class="card balance-card">
+          <svg class="paws" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 400 200">
+            <g fill="#ffffff">
+              <ellipse cx="40" cy="40" rx="13" ry="10"/><circle cx="24" cy="26" r="5"/><circle cx="38" cy="20" r="5"/><circle cx="52" cy="26" r="5"/>
+              <ellipse cx="350" cy="160" rx="13" ry="10"/><circle cx="334" cy="146" r="5"/><circle cx="348" cy="140" r="5"/><circle cx="362" cy="146" r="5"/>
+              <ellipse cx="330" cy="46" rx="10" ry="8"/><circle cx="318" cy="34" r="4"/><circle cx="330" cy="29" r="4"/><circle cx="342" cy="34" r="4"/>
+              <ellipse cx="70" cy="168" rx="10" ry="8"/><circle cx="58" cy="156" r="4"/><circle cx="70" cy="151" r="4"/><circle cx="82" cy="156" r="4"/>
+            </g>
+          </svg>
+          <div class="bc-in">
+            <div class="bc-label"><svg aria-hidden="true"><use href="#cat-coin"/></svg>New balance</div>
+            <div class="balance-big" id="balNew">৳0</div>
+            <div class="equation" aria-label="Previous balance plus today's deposit equals new balance">
+              <div class="eq"><small>Previous balance</small><strong id="balPrev">৳0</strong></div>
+              <div class="op">+</div>
+              <div class="eq"><small>Today's deposit</small><strong id="balToday">৳0</strong></div>
+              <div class="op">=</div>
+              <div class="eq"><small>New balance</small><strong id="balNewEq">৳0</strong></div>
+            </div>
+            <button class="btn coral block" type="button" id="dashDepositBtn" style="margin-top:16px">
+              <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Add today's deposit
+            </button>
+          </div>
+        </div>
+
+        <div class="grid cols-3">
+          <div class="card stat">
+            <div class="s-label"><svg aria-hidden="true"><use href="#cat-chart"/></svg>This month</div>
+            <div class="s-value" id="statMonth">৳0</div>
+            <div class="s-note" id="statMonthNote"></div>
+          </div>
+          <div class="card stat">
+            <div class="s-label"><svg aria-hidden="true"><use href="#cat-fire"/></svg>Saving streak</div>
+            <div class="s-value" id="statStreak">0 days</div>
+            <div class="s-note" id="statStreakNote"></div>
+          </div>
+          <div class="card stat">
+            <div class="s-label"><svg aria-hidden="true"><use href="#cat-coin"/></svg>Total deposited</div>
+            <div class="s-value" id="statTotal">৳0</div>
+            <div class="s-note" id="statTotalNote"></div>
+          </div>
+        </div>
+
+        <div class="grid cols-2">
+          <div class="card" id="dashTargetCard"></div>
+          <div class="card">
+            <h3><svg aria-hidden="true"><use href="#cat-chart"/></svg>Last 7 days</h3>
+            <div id="weekChart"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent deposits</h3>
+          <div id="recentList"></div>
+          <button class="btn secondary small" type="button" id="dashHistoryBtn" style="margin-top:14px">
+            <svg aria-hidden="true"><use href="#cat-history"/></svg>See full history
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DEPOSIT ===== -->
+    <section class="view" id="view-deposit">
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-deposit"/></svg>Daily deposit</h2>
+      <p class="view-sub">Date-wise টাকা জমা রাখুন — saved straight to GitHub, synced everywhere.</p>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>New deposit</h3>
+          <p class="hint">Pick the date you put the money in. You can add a past date too — Minu recalculates every balance.</p>
+          <form id="depositForm">
+            <label class="f"><span>Amount (৳)</span>
+              <input type="number" id="depAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 750" required>
+            </label>
+            <div class="chips" aria-label="Quick amounts">
+              <button type="button" data-amt="100">৳100</button>
+              <button type="button" data-amt="200">৳200</button>
+              <button type="button" data-amt="500">৳500</button>
+              <button type="button" data-amt="1000">৳1,000</button>
+              <button type="button" data-amt="2000">৳2,000</button>
+            </div>
+            <div class="row two">
+              <label class="f"><span>Date</span><input type="date" id="depDate" aria-label="Deposit date" required></label>
+              <label class="f"><span>Time</span><input type="time" id="depTime" aria-label="Deposit time" required></label>
+            </div>
+            <label class="f"><span>Note (optional)</span>
+              <input type="text" id="depNote" maxlength="120" placeholder="e.g. Salary day, bKash transfer…">
+            </label>
+            <div class="alert info" id="depPreview" style="margin-bottom:16px"></div>
+            <button class="btn block" type="submit" id="depSaveBtn">
+              <svg aria-hidden="true"><use href="#cat-deposit"/></svg>Save deposit
+            </button>
+          </form>
+        </div>
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Today's deposits</h3>
+          <p class="hint" id="todaySummary"></p>
+          <div id="todayList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="view" id="view-history">
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-history"/></svg>History</h2>
+      <p class="view-sub">কোন তারিখে, কখন, কত টাকা — with the balance after every deposit.</p>
+      <div class="card">
+        <div class="row two" style="align-items:end">
+          <label class="f" style="margin-bottom:0"><span>Filter by month</span>
+            <select id="historyMonth"><option value="">All months</option></select>
+          </label>
+          <p class="hint" id="historySummary" style="margin:0"></p>
+        </div>
+        <div id="historyList" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- ===== TARGET ===== -->
+    <section class="view" id="view-target">
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-target"/></svg>Saving target</h2>
+      <p class="view-sub">এত দিনে এত টাকা — updated every day with what's left and the easiest way there.</p>
+      <div id="targetMain"></div>
+      <div class="card" style="margin-top:16px">
+        <h3><svg aria-hidden="true"><use href="#cat-target"/></svg><span id="targetFormTitle">Set a target</span></h3>
+        <p class="hint">Progress counts deposits made from the start date onward, so your opening balance doesn't inflate it.</p>
+        <form id="targetForm">
+          <div class="row three">
+            <label class="f"><span>Target amount (৳)</span>
+              <input type="number" id="tgtAmount" min="1" step="1" inputmode="decimal" placeholder="e.g. 50000" required>
+            </label>
+            <label class="f"><span>Within (days)</span>
+              <input type="number" id="tgtDays" min="1" step="1" inputmode="numeric" placeholder="e.g. 30" required>
+            </label>
+            <label class="f"><span>Start date</span><input type="date" id="tgtStart" aria-label="Target start date" required></label>
+          </div>
+          <div class="alert info hidden" id="tgtPreview"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" type="submit" id="tgtSaveBtn" style="flex:1;min-width:200px">
+              <svg aria-hidden="true"><use href="#cat-target"/></svg>Save target
+            </button>
+            <button class="btn danger hidden" type="button" id="tgtRemoveBtn">
+              <svg aria-hidden="true"><use href="#cat-delete"/></svg>Remove target
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="view" id="view-settings">
+      <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-settings"/></svg>Settings</h2>
+      <p class="view-sub">Opening balance, GitHub connection and backup.</p>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Opening balance</h3>
+          <p class="hint">What was already in the bank before you started MinuBank. Every balance builds on this.</p>
+          <form id="openingForm">
+            <div class="row two">
+              <label class="f"><span>Opening amount (৳)</span>
+                <input type="number" id="openAmount" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 12500" required>
+              </label>
+              <label class="f"><span>As of date</span><input type="date" id="openDate" aria-label="Opening balance date" required></label>
+            </div>
+            <button class="btn block" type="submit" id="openSaveBtn">
+              <svg aria-hidden="true"><use href="#cat-check"/></svg>Save opening balance
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>GitHub sync</h3>
+          <div id="connInfo"></div>
+          <div style="display:grid;gap:10px;margin-top:14px">
+            <button class="btn secondary block" type="button" id="settingsSyncBtn">
+              <svg aria-hidden="true"><use href="#cat-sync"/></svg>Sync now
+            </button>
+            <button class="btn secondary block" type="button" id="exportBtn">
+              <svg aria-hidden="true"><use href="#cat-coin"/></svg>Download backup (JSON)
+            </button>
+            <button class="btn danger block" type="button" id="disconnectBtn">
+              <svg aria-hidden="true"><use href="#cat-lock"/></svg>Disconnect this device
+            </button>
+          </div>
+          <p class="hint" style="margin:14px 0 0">Disconnecting only forgets the token on this device. Your savings stay safe in the private <span class="mono">minubank-data</span> repo.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>MinuBank 🐾 your savings live in your private GitHub repo — Minu just keeps the count.</footer>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var STORE_KEY = "minubank_github_config_v1";
+  var DATA_PATH = "data.json";
+
+  var state = {
+    mode: "none",            // "github" | "preview"
+    config: null,            // {owner, repo, token, remember}
+    data: null,              // savings data object
+    sha: null,               // data.json blob sha on GitHub
+    lastSynced: null,
+    busy: false
+  };
+
+  /* ---------------- helpers ---------------- */
+  function pad(n){ return (n<10?"0":"")+n; }
+  function todayStr(d){
+    d = d || new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function nowTimeStr(d){
+    d = d || new Date();
+    return pad(d.getHours())+":"+pad(d.getMinutes());
+  }
+  function parseDate(s){
+    var p = String(s).split("-");
+    return new Date(+p[0], (+p[1])-1, +p[2]);
+  }
+  function addDays(s, n){
+    var d = parseDate(s); d.setDate(d.getDate()+n); return todayStr(d);
+  }
+  function diffDays(a, b){ // b - a, in whole days
+    return Math.round((parseDate(b) - parseDate(a)) / 86400000);
+  }
+  function fmtDate(s){
+    if(!s) return "";
+    var d = parseDate(s);
+    var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return days[d.getDay()]+", "+d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear();
+  }
+  function fmtTime(t){
+    if(!t) return "";
+    var p = String(t).split(":"), h = +p[0], m = p[1]||"00";
+    var ap = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12; if(h12 === 0) h12 = 12;
+    return h12+":"+m+" "+ap;
+  }
+  function fmtTk(n){
+    n = Number(n) || 0;
+    var neg = n < 0; n = Math.abs(n);
+    var hasPoisha = Math.round(n*100) % 100 !== 0;
+    var s = n.toLocaleString("en-IN", {
+      minimumFractionDigits: hasPoisha ? 2 : 0,
+      maximumFractionDigits: 2
+    });
+    return (neg ? "-৳" : "৳") + s;
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function uid(){
+    return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+  function cat(icon, cls){
+    return '<svg class="'+(cls||"")+'" aria-hidden="true"><use href="#'+icon+'"/></svg>';
+  }
+  var toastTimer = null;
+  function toast(msg, icon){
+    var t = $("toast");
+    t.innerHTML = cat(icon || "cat-check") + "<span>"+esc(msg)+"</span>";
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
+  }
+
+  /* ---------------- data model ---------------- */
+  function blankData(){
+    return {
+      app: "MinuBank", version: 1,
+      openingBalance: null, openingDate: null,
+      deposits: [], target: null,
+      updatedAt: new Date().toISOString()
+    };
+  }
+  function normalizeData(raw){
+    var d = blankData();
+    if(raw && typeof raw === "object"){
+      if(typeof raw.openingBalance === "number") d.openingBalance = raw.openingBalance;
+      if(raw.openingDate) d.openingDate = raw.openingDate;
+      if(Array.isArray(raw.deposits)){
+        d.deposits = raw.deposits.filter(function(x){
+          return x && x.date && isFinite(Number(x.amount));
+        }).map(function(x){
+          return {
+            id: x.id || uid(), date: x.date, time: x.time || "00:00",
+            amount: Number(x.amount), note: x.note || "",
+            createdAt: x.createdAt || null
+          };
+        });
+      }
+      if(raw.target && isFinite(Number(raw.target.amount)) && isFinite(Number(raw.target.days))){
+        d.target = {
+          amount: Number(raw.target.amount), days: Math.max(1, Math.round(Number(raw.target.days))),
+          startDate: raw.target.startDate || todayStr(),
+          createdAt: raw.target.createdAt || null
+        };
+      }
+      if(raw.updatedAt) d.updatedAt = raw.updatedAt;
+    }
+    return d;
+  }
+  function sortedDeposits(data){
+    return (data.deposits || []).slice().sort(function(a,b){
+      if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+      if((a.time||"") !== (b.time||"")) return (a.time||"") < (b.time||"") ? -1 : 1;
+      return String(a.createdAt||"") < String(b.createdAt||"") ? -1 : 1;
+    });
+  }
+  function opening(data){ return data.openingBalance == null ? 0 : Number(data.openingBalance); }
+  function balanceOn(data, dateStr){ // opening + deposits up to & including dateStr
+    var sum = opening(data);
+    data.deposits.forEach(function(x){ if(x.date <= dateStr) sum += Number(x.amount); });
+    return sum;
+  }
+  function totalBalance(data){
+    var sum = opening(data);
+    data.deposits.forEach(function(x){ sum += Number(x.amount); });
+    return sum;
+  }
+  function sumOn(data, dateStr){
+    var sum = 0;
+    data.deposits.forEach(function(x){ if(x.date === dateStr) sum += Number(x.amount); });
+    return sum;
+  }
+  function runningBalances(data){ // map id -> balance right after that deposit
+    var map = {}, run = opening(data);
+    sortedDeposits(data).forEach(function(x){ run += Number(x.amount); map[x.id] = run; });
+    return map;
+  }
+
+  /* ---------------- GitHub API ---------------- */
+  function ghHeaders(token){
+    return {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + token,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+  }
+  function ghUrl(cfg, suffix){
+    return "https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" +
+           encodeURIComponent(cfg.repo) + suffix;
+  }
+  function b64EncodeUtf8(str){
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for(var i=0;i<bytes.length;i+=0x8000){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64){
+    var bin = atob(String(b64).replace(/\s/g,""));
+    var bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function ghError(status, body){
+    var msg = (body && body.message) ? body.message : "";
+    if(status === 401) return "GitHub rejected the token (401). Check it was copied fully and hasn't expired.";
+    if(status === 403) return "GitHub refused access (403). The token needs Contents: Read and write on the data repo. " + msg;
+    if(status === 404) return "Repo not found (404). Check the username and repo name, and that the token was granted access to this repo.";
+    if(status === 409 || status === 422) return "The data changed on another device just now. Minu will re-sync — please try again.";
+    return "GitHub error " + status + (msg ? ": " + msg : "");
+  }
+  function ghFetch(cfg, suffix, options){
+    options = options || {};
+    var headers = ghHeaders(cfg.token);
+    if(options.body) headers["Content-Type"] = "application/json";
+    options.headers = headers;
+    return fetch(ghUrl(cfg, suffix), options).then(function(res){
+      return res.text().then(function(text){
+        var body = null;
+        try{ body = text ? JSON.parse(text) : null; }catch(e){}
+        return { status: res.status, ok: res.ok, body: body };
+      });
+    }, function(){
+      throw new Error("Could not reach GitHub. Check your internet connection and try again.");
+    });
+  }
+  function fetchRemote(cfg){
+    return ghFetch(cfg, "/contents/" + DATA_PATH).then(function(r){
+      if(r.status === 404) return { exists:false, data: blankData(), sha: null };
+      if(!r.ok) throw new Error(ghError(r.status, r.body));
+      var data;
+      try{ data = normalizeData(JSON.parse(b64DecodeUtf8(r.body.content))); }
+      catch(e){ throw new Error("data.json in the repo could not be read. It may have been edited by hand into invalid JSON."); }
+      return { exists:true, data:data, sha:r.body.sha };
+    });
+  }
+  function pushRemote(cfg, data, sha, message){
+    var payload = {
+      message: message || "MinuBank update",
+      content: b64EncodeUtf8(JSON.stringify(data, null, 2) + "\n")
+    };
+    if(sha) payload.sha = sha;
+    return ghFetch(cfg, "/contents/" + DATA_PATH, {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      if(!r.ok) throw new Error(ghError(r.status, r.body));
+      return r.body.content.sha;
+    });
+  }
+
+  /* ---------------- sync state UI ---------------- */
+  function setSync(kind, text){
+    var pill = $("syncPill");
+    pill.classList.remove("hidden","ok","err","busy");
+    if(kind) pill.classList.add(kind);
+    $("syncText").textContent = text;
+  }
+  function syncedLabel(){
+    if(state.mode === "preview") return "Preview — not saved";
+    if(!state.lastSynced) return "Connected";
+    return "Synced " + fmtTime(nowTimeStr(state.lastSynced));
+  }
+
+  /* ---------------- persistence of token (this device only) ---------------- */
+  function storeConfig(cfg){
+    try{
+      if(cfg && cfg.remember) localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
+      else localStorage.removeItem(STORE_KEY);
+    }catch(e){}
+  }
+  function loadStoredConfig(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+  function clearStoredConfig(){
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  }
+
+  /* ---------------- save pipeline ----------------
+     Every change: fetch the freshest data.json first (so another
+     device's deposit is never overwritten), apply the change, commit. */
+  function saveChange(mutator, message, successMsg){
+    if(state.busy) return Promise.reject(new Error("Minu is still syncing — one moment."));
+    state.busy = true;
+    setSync("busy", "Syncing…");
+    var done = function(){ state.busy = false; };
+
+    if(state.mode === "preview"){
+      var local = normalizeData(JSON.parse(JSON.stringify(state.data)));
+      if(mutator(local) === false){ done(); setSync("", syncedLabel()); return Promise.resolve(false); }
+      local.updatedAt = new Date().toISOString();
+      state.data = local;
+      done(); setSync("", syncedLabel()); renderAll();
+      if(successMsg) toast(successMsg + " (preview only)", "cat-check");
+      return Promise.resolve(true);
+    }
+
+    var cfg = state.config;
+    return fetchRemote(cfg).then(function(remote){
+      var data = remote.data;
+      if(mutator(data) === false){
+        state.data = data; state.sha = remote.sha; state.lastSynced = new Date();
+        done(); setSync("ok", syncedLabel()); renderAll();
+        return false;
+      }
+      data.updatedAt = new Date().toISOString();
+      return pushRemote(cfg, data, remote.sha, message).then(function(newSha){
+        state.data = data; state.sha = newSha; state.lastSynced = new Date();
+        done(); setSync("ok", syncedLabel()); renderAll();
+        if(successMsg) toast(successMsg, "cat-check");
+        return true;
+      });
+    }).catch(function(err){
+      done(); setSync("err", "Sync failed");
+      toast(err.message, "cat-sleep");
+      throw err;
+    });
+  }
+
+  function refreshFromGitHub(showToast){
+    if(state.mode !== "github") return Promise.resolve();
+    setSync("busy", "Syncing…");
+    return fetchRemote(state.config).then(function(remote){
+      state.data = remote.data; state.sha = remote.sha; state.lastSynced = new Date();
+      setSync("ok", syncedLabel()); renderAll();
+      if(showToast) toast("Up to date with GitHub", "cat-sync");
+    }).catch(function(err){
+      setSync("err", "Sync failed");
+      toast(err.message, "cat-sleep");
+    });
+  }
+
+  /* ---------------- screens & navigation ---------------- */
+  function showScreen(name){
+    $("connectScreen").classList.toggle("hidden", name !== "connect");
+    $("loadingScreen").classList.toggle("hidden", name !== "loading");
+    $("appScreen").classList.toggle("hidden", name !== "app");
+    $("refreshBtn").classList.toggle("hidden", !(name === "app" && state.mode === "github"));
+    if(name !== "app") $("syncPill").classList.add("hidden");
+  }
+  function switchView(name){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-view") === name);
+    });
+    document.querySelectorAll(".view").forEach(function(v){
+      v.classList.toggle("active", v.id === "view-" + name);
+    });
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll("nav.tabs button").forEach(function(b){
+    b.addEventListener("click", function(){ switchView(b.getAttribute("data-view")); });
+  });
+
+  /* ---------------- connect flow ---------------- */
+  function connectError(msg){
+    $("connectError").innerHTML = msg
+      ? '<div class="alert err">' + cat("cat-sleep") + "<p>" + esc(msg) + "</p></div>"
+      : "";
+  }
+  function enterApp(){
+    $("previewBanner").classList.toggle("hidden", state.mode !== "preview");
+    showScreen("app");
+    setSync(state.mode === "github" ? "ok" : "", syncedLabel());
+    switchView("dashboard");
+    renderAll();
+  }
+  function connect(cfg){
+    showScreen("loading");
+    $("loadingText").textContent = "Minu is checking " + cfg.owner + "/" + cfg.repo + " on GitHub…";
+    // 1) repo must exist & be visible to the token
+    return ghFetch(cfg, "").then(function(r){
+      if(!r.ok) throw new Error(ghError(r.status, r.body));
+      if(r.body && r.body.private === false){
+        throw new Error("“" + cfg.repo + "” is a PUBLIC repo — your savings must never go there. Make it private (repo Settings → Danger Zone → Change visibility), then connect again.");
+      }
+      // 2) read data.json, create it blank if this is the first connect
+      return fetchRemote(cfg);
+    }).then(function(remote){
+      state.config = cfg; state.mode = "github";
+      state.data = remote.data; state.sha = remote.sha; state.lastSynced = new Date();
+      storeConfig(cfg);
+      if(!remote.exists){
+        return pushRemote(cfg, remote.data, null, "MinuBank: create savings database").then(function(sha){
+          state.sha = sha; state.lastSynced = new Date();
+          enterApp();
+          toast("Connected — data.json created in " + cfg.repo, "cat-party");
+        });
+      }
+      enterApp();
+      toast("Connected — savings synced from GitHub", "cat-check");
+    }).catch(function(err){
+      showScreen("connect");
+      connectError(err.message);
+      refreshForgetButton();
+    });
+  }
+  function refreshForgetButton(){
+    $("forgetSavedBtn").classList.toggle("hidden", !loadStoredConfig());
+  }
+  $("connectForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    connectError("");
+    var cfg = {
+      owner: $("ghOwner").value.trim(),
+      repo: $("ghRepo").value.trim(),
+      token: $("ghToken").value.trim(),
+      remember: $("rememberToken").checked
+    };
+    if(!cfg.owner || !cfg.repo || !cfg.token){
+      connectError("Please fill in username, repo and token.");
+      return;
+    }
+    $("connectBtn").disabled = true;
+    connect(cfg).then(function(){ $("connectBtn").disabled = false; });
+  });
+  $("toggleToken").addEventListener("click", function(){
+    var input = $("ghToken");
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    this.textContent = show ? "Hide" : "Show";
+  });
+  $("previewBtn").addEventListener("click", function(){
+    state.mode = "preview"; state.config = null;
+    state.data = blankData(); state.sha = null; state.lastSynced = null;
+    enterApp();
+  });
+  $("bannerConnectBtn").addEventListener("click", function(){
+    state.mode = "none"; showScreen("connect"); refreshForgetButton();
+  });
+  $("forgetSavedBtn").addEventListener("click", function(){
+    clearStoredConfig();
+    $("ghToken").value = "";
+    refreshForgetButton();
+    toast("Saved token forgotten on this device", "cat-lock");
+  });
+  $("refreshBtn").addEventListener("click", function(){ refreshFromGitHub(true); });
+  $("settingsSyncBtn").addEventListener("click", function(){ refreshFromGitHub(true); });
+  $("disconnectBtn").addEventListener("click", function(){
+    openModal({
+      icon: "cat-lock", title: "Disconnect this device?",
+      body: "The token will be forgotten here and you'll need to paste it again to reconnect. Your savings stay safe in the private GitHub repo.",
+      confirmLabel: "Disconnect", danger: true,
+      onConfirm: function(){
+        clearStoredConfig();
+        state.mode = "none"; state.config = null; state.data = null; state.sha = null;
+        $("ghToken").value = "";
+        showScreen("connect"); refreshForgetButton();
+        toast("Disconnected from this device", "cat-lock");
+      }
+    });
+  });
+  $("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "minubank-backup-" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("Backup downloaded", "cat-coin");
+  });
+
+  /* ---------------- modal ---------------- */
+  function closeModal(){ $("modalRoot").innerHTML = ""; }
+  function openModal(opts){
+    $("modalRoot").innerHTML =
+      '<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(opts.title)+'">' +
+      "<h3>" + cat(opts.icon || "cat-logo") + esc(opts.title) + "</h3>" +
+      (opts.bodyHtml || ("<p>" + esc(opts.body || "") + "</p>")) +
+      '<div class="m-actions">' +
+      '<button class="btn secondary" type="button" id="modalCancel">Cancel</button>' +
+      '<button class="btn '+(opts.danger ? "danger" : "")+'" type="button" id="modalConfirm">'+esc(opts.confirmLabel || "Confirm")+"</button>" +
+      "</div></div></div>";
+    $("modalCancel").addEventListener("click", closeModal);
+    $("modalBack").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
+    $("modalConfirm").addEventListener("click", function(){
+      var fn = opts.onConfirm;
+      closeModal();
+      if(fn) fn();
+    });
+    var first = $("modalRoot").querySelector("input,select,textarea") || $("modalConfirm");
+    if(first) first.focus();
+  }
+
+  /* ---------------- rendering ---------------- */
+  function depositRow(x, balanceAfter, withActions){
+    var meta = fmtDate(x.date) + " · " + fmtTime(x.time) + (x.note ? " · " + x.note : "");
+    return '<li class="dep">' + cat("cat-coin") +
+      '<div class="d-main"><div class="d-amt">+' + fmtTk(x.amount) + '</div>' +
+      '<div class="d-meta">' + esc(meta) + "</div></div>" +
+      (balanceAfter != null
+        ? '<div class="d-bal"><small>Balance after</small><strong>' + fmtTk(balanceAfter) + "</strong></div>"
+        : "") +
+      (withActions
+        ? '<div class="d-actions">' +
+          '<button class="mini-btn" type="button" data-edit="' + esc(x.id) + '" aria-label="Edit deposit of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-edit") + "</button>" +
+          '<button class="mini-btn" type="button" data-del="' + esc(x.id) + '" aria-label="Delete deposit of ' + esc(fmtTk(x.amount)) + '">' + cat("cat-delete") + "</button></div>"
+        : "") +
+      "</li>";
+  }
+  function emptyState(icon, text, btnLabel, btnView){
+    return '<div class="empty">' + cat(icon) + "<p>" + esc(text) + "</p>" +
+      (btnLabel ? '<button class="btn small" type="button" data-goto="' + btnView + '">' + cat("cat-deposit") + esc(btnLabel) + "</button>" : "") +
+      "</div>";
+  }
+
+  function targetStats(data){
+    var t = data.target;
+    if(!t) return null;
+    var today = todayStr();
+    var endDate = addDays(t.startDate, t.days - 1);
+    var saved = 0;
+    data.deposits.forEach(function(x){
+      if(x.date >= t.startDate && x.date <= endDate) saved += Number(x.amount);
+    });
+    var remain = Math.max(0, t.amount - saved);
+    var daysPassed = Math.min(t.days, Math.max(0, diffDays(t.startDate, today) + 1));
+    var daysLeft = Math.max(0, diffDays(today, endDate) + 1); // including today
+    if(today < t.startDate) daysLeft = t.days;
+    var perDay = remain === 0 ? 0 : (daysLeft > 0 ? remain / daysLeft : remain);
+    var expectedByToday = t.amount * daysPassed / t.days;
+    var paceDiff = saved - expectedByToday;
+    return {
+      t: t, endDate: endDate, saved: saved, remain: remain,
+      daysPassed: daysPassed, daysLeft: daysLeft, perDay: perDay,
+      expectedByToday: expectedByToday, paceDiff: paceDiff,
+      pct: t.amount > 0 ? Math.min(100, saved / t.amount * 100) : 0,
+      done: remain <= 0, overdue: remain > 0 && today > endDate,
+      notStarted: today < t.startDate
+    };
+  }
+  function targetIdeas(s){
+    var ideas = [];
+    if(s.done){
+      ideas.push("Target reached — Minu is doing a happy dance. Set a new target and keep the streak alive.");
+      return ideas;
+    }
+    if(s.overdue){
+      ideas.push("The deadline passed with <strong>" + fmtTk(s.remain) + "</strong> to go. No shame — extend the target by a few days below and finish strong.");
+      return ideas;
+    }
+    var perDay = s.perDay;
+    ideas.push("Put away <strong>" + fmtTk(Math.ceil(perDay)) + " every day</strong> for the next <strong>" +
+      s.daysLeft + (s.daysLeft === 1 ? " day" : " days") + "</strong> and you land exactly on " + fmtTk(s.t.amount) + ".");
+    if(perDay > 40){
+      ideas.push("Split it in two: <strong>" + fmtTk(Math.ceil(perDay/2)) + " in the morning</strong> and <strong>" +
+        fmtTk(Math.ceil(perDay/2)) + " in the evening</strong> — small bites feel painless.");
+    }
+    var rounded = Math.ceil(perDay / 100) * 100;
+    if(rounded > perDay && s.daysLeft > 1){
+      var finishDays = Math.ceil(s.remain / rounded);
+      ideas.push("Round up to <strong>" + fmtTk(rounded) + " a day</strong> and you finish in about <strong>" +
+        finishDays + (finishDays === 1 ? " day" : " days") + "</strong>" +
+        (finishDays < s.daysLeft ? " — " + (s.daysLeft - finishDays) + " day(s) early." : "."));
+    }
+    ideas.push("Prefer weekly? <strong>" + fmtTk(Math.ceil(perDay * 7)) + " once a week</strong> keeps the same pace — pick your salary day and make it automatic in your head.");
+    if(s.daysLeft > 1){
+      ideas.push("Miss a day and it only rises to <strong>" + fmtTk(Math.ceil(s.remain / (s.daysLeft - 1))) +
+        " a day</strong> — one slip never ruins the target, so don't quit over it.");
+    }
+    if(s.paceDiff > 0){
+      ideas.push("You're <strong>" + fmtTk(s.paceDiff) + " ahead</strong> of pace. Keep today's deposit small and easy, or bank the lead for a tight day.");
+    } else if(s.paceDiff < 0 && s.daysPassed > 0){
+      ideas.push("You're <strong>" + fmtTk(-s.paceDiff) + " behind</strong> pace. One catch-up deposit of that amount today puts you right back on track.");
+    }
+    return ideas;
+  }
+  function targetCardHtml(s, compact){
+    var t = s.t;
+    var paceHtml;
+    if(s.done) paceHtml = '<span class="pace ahead">Target complete 🎉</span>';
+    else if(s.notStarted) paceHtml = '<span class="pace">Starts ' + esc(fmtDate(t.startDate)) + "</span>";
+    else if(s.overdue) paceHtml = '<span class="pace behind">Deadline passed — ' + fmtTk(s.remain) + " still to go</span>";
+    else if(s.paceDiff >= 0) paceHtml = '<span class="pace ahead">' + fmtTk(s.paceDiff) + " ahead of pace</span>";
+    else paceHtml = '<span class="pace behind">' + fmtTk(-s.paceDiff) + " behind pace</span>";
+
+    var html = "<h3>" + cat(s.done ? "cat-party" : "cat-target") +
+      "Target: " + fmtTk(t.amount) + " in " + t.days + " days</h3>" +
+      '<p class="hint" style="margin-bottom:2px">' + esc(fmtDate(t.startDate)) + " → " + esc(fmtDate(s.endDate)) +
+      " · saved since start: <b>" + fmtTk(s.saved) + "</b> · " + paceHtml + "</p>" +
+      '<div class="progress" role="progressbar" aria-valuenow="' + Math.round(s.pct) + '" aria-valuemin="0" aria-valuemax="100" aria-label="Target progress">' +
+      '<div style="width:' + s.pct.toFixed(1) + '%"></div></div>' +
+      '<p class="hint" style="margin:0"><b>' + s.pct.toFixed(1) + "%</b> done</p>" +
+      '<div class="kv">' +
+      '<div class="cell"><small>Remaining</small><strong>' + fmtTk(s.remain) + "</strong></div>" +
+      '<div class="cell"><small>Days left</small><strong>' + (s.done ? "—" : s.daysLeft) + "</strong></div>" +
+      '<div class="cell"><small>Per day needed</small><strong>' + (s.done ? "—" : fmtTk(Math.ceil(s.perDay))) + "</strong></div>" +
+      '<div class="cell"><small>Day</small><strong>' + s.daysPassed + " / " + t.days + "</strong></div>" +
+      "</div>";
+    if(!compact){
+      html += '<h3 style="margin-top:20px">' + cat("cat-idea") + "Easiest way there</h3>" +
+        '<ul class="ideas">' + targetIdeas(s).map(function(i){
+          return "<li>" + cat("cat-idea") + "<span>" + i + "</span></li>";
+        }).join("") + "</ul>";
+    }
+    return html;
+  }
+
+  function renderDashboard(){
+    var data = state.data, today = todayStr();
+    $("dashDateLine").textContent = fmtDate(today) + " — আগের ব্যালান্স + আজকের জমা = নতুন ব্যালান্স";
+    var prev = balanceOn(data, addDays(today, -1));
+    var todaySum = sumOn(data, today);
+    var total = totalBalance(data);
+    // future-dated deposits (if any) still count in the real total; show honestly
+    var future = total - (prev + todaySum);
+    $("balPrev").textContent = fmtTk(prev);
+    $("balToday").textContent = fmtTk(todaySum);
+    $("balNew").textContent = fmtTk(total);
+    $("balNewEq").textContent = fmtTk(prev + todaySum) + (future !== 0 ? " (+" + fmtTk(future) + " future-dated)" : "");
+
+    $("openingPrompt").innerHTML = data.openingBalance == null
+      ? '<div class="alert warn">' + cat("cat-idea") + "<div><p><b>First, set your opening balance</b> — what was already in the bank before MinuBank. Then every deposit adds on top of it.</p>" +
+        '<button class="btn small" type="button" data-goto="settings">' + cat("cat-coin") + "Set opening balance</button></div></div>"
+      : "";
+
+    var monthPrefix = today.slice(0,7);
+    var monthSum = 0, monthCount = 0;
+    data.deposits.forEach(function(x){
+      if(x.date.slice(0,7) === monthPrefix){ monthSum += Number(x.amount); monthCount++; }
+    });
+    $("statMonth").textContent = fmtTk(monthSum);
+    $("statMonthNote").textContent = monthCount + (monthCount === 1 ? " deposit" : " deposits") + " this month";
+
+    var dateSet = {};
+    data.deposits.forEach(function(x){ dateSet[x.date] = true; });
+    var streak = 0, cursor = dateSet[today] ? today : addDays(today, -1);
+    while(dateSet[cursor]){ streak++; cursor = addDays(cursor, -1); }
+    $("statStreak").textContent = streak + (streak === 1 ? " day" : " days");
+    $("statStreakNote").textContent = streak > 0
+      ? (dateSet[today] ? "Today is in — Minu approves." : "Deposit today to keep it alive.")
+      : "Deposit today to start one.";
+
+    var totalDep = 0;
+    data.deposits.forEach(function(x){ totalDep += Number(x.amount); });
+    $("statTotal").textContent = fmtTk(totalDep);
+    $("statTotalNote").textContent = data.deposits.length + (data.deposits.length === 1 ? " deposit" : " deposits") +
+      (data.openingBalance != null ? " + " + fmtTk(data.openingBalance) + " opening" : "");
+
+    var s = targetStats(data);
+    $("dashTargetCard").innerHTML = s
+      ? targetCardHtml(s, true) +
+        '<button class="btn secondary small" type="button" data-goto="target" style="margin-top:14px">' + cat("cat-target") + "Target details & ideas</button>"
+      : "<h3>" + cat("cat-target") + "No target yet</h3>" +
+        '<p class="hint">Set one — like ৳50,000 in 30 days — and Minu will tell you every day how much is left and the easiest way to get there.</p>' +
+        '<button class="btn small" type="button" data-goto="target">' + cat("cat-target") + "Set a target</button>";
+
+    // last 7 days chart
+    var days = [], max = 0;
+    for(var i = 6; i >= 0; i--){
+      var ds = addDays(today, -i), amt = sumOn(data, ds);
+      days.push({ ds: ds, amt: amt, isToday: i === 0 });
+      if(amt > max) max = amt;
+    }
+    if(max === 0){
+      $("weekChart").innerHTML = emptyState("cat-sleep", "No deposits in the last 7 days. Minu is napping — wake her with a deposit.", "Add a deposit", "deposit");
+    } else {
+      var dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      $("weekChart").innerHTML = '<div class="chart">' + days.map(function(d){
+        var h = d.amt === 0 ? 4 : Math.max(10, Math.round(d.amt / max * 96));
+        return '<div class="bar-col"><span class="bar-val">' + (d.amt ? fmtTk(d.amt) : "") + "</span>" +
+          '<div class="bar' + (d.amt === 0 ? " zero" : "") + (d.isToday ? " today" : "") + '" style="height:' + h + 'px" title="' +
+          esc(fmtDate(d.ds) + ": " + fmtTk(d.amt)) + '"></div>' +
+          '<span class="bar-day">' + (d.isToday ? "Today" : dayNames[parseDate(d.ds).getDay()]) + "</span></div>";
+      }).join("") + "</div>";
+    }
+
+    var balances = runningBalances(data);
+    var recent = sortedDeposits(data).slice(-5).reverse();
+    $("recentList").innerHTML = recent.length
+      ? '<ul class="dep-list">' + recent.map(function(x){ return depositRow(x, balances[x.id], false); }).join("") + "</ul>"
+      : emptyState("cat-sleep", "No deposits yet. Your first one will appear here.", "Add your first deposit", "deposit");
+  }
+
+  function renderDeposit(){
+    var data = state.data, today = todayStr();
+    var todays = sortedDeposits(data).filter(function(x){ return x.date === today; }).reverse();
+    var balances = runningBalances(data);
+    $("todaySummary").textContent = todays.length
+      ? "You've put in " + fmtTk(sumOn(data, today)) + " today across " + todays.length + (todays.length === 1 ? " deposit." : " deposits.")
+      : "Nothing yet today — Minu is waiting by the coin jar.";
+    $("todayList").innerHTML = todays.length
+      ? '<ul class="dep-list">' + todays.map(function(x){ return depositRow(x, balances[x.id], true); }).join("") + "</ul>"
+      : emptyState("cat-sleep", "No deposit today yet.", null, null);
+    updateDepositPreview();
+  }
+  function updateDepositPreview(){
+    var amt = parseFloat($("depAmount").value);
+    var date = $("depDate").value || todayStr();
+    var box = $("depPreview");
+    if(!isFinite(amt) || amt <= 0){
+      box.innerHTML = cat("cat-idea") + "<p>Enter an amount and Minu will show your new balance before you save.</p>";
+      return;
+    }
+    var before = balanceOn(state.data, addDays(date, -1)) +
+      state.data.deposits.filter(function(x){ return x.date === date; })
+        .reduce(function(a,x){ return a + Number(x.amount); }, 0);
+    var totalAfter = totalBalance(state.data) + amt;
+    box.innerHTML = cat("cat-coin") + "<p>Balance on " + esc(fmtDate(date)) + " becomes <b>" + fmtTk(before + amt) +
+      "</b> · overall new balance <b>" + fmtTk(totalAfter) + "</b>.</p>";
+  }
+
+  function renderHistory(){
+    var data = state.data;
+    var months = {};
+    data.deposits.forEach(function(x){ months[x.date.slice(0,7)] = true; });
+    var monthKeys = Object.keys(months).sort().reverse();
+    var sel = $("historyMonth"), current = sel.value;
+    var monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    sel.innerHTML = '<option value="">All months</option>' + monthKeys.map(function(m){
+      var p = m.split("-");
+      return '<option value="' + m + '">' + monthNames[+p[1]-1] + " " + p[0] + "</option>";
+    }).join("");
+    sel.value = monthKeys.indexOf(current) >= 0 ? current : "";
+
+    var balances = runningBalances(data);
+    var list = sortedDeposits(data).reverse();
+    if(sel.value) list = list.filter(function(x){ return x.date.slice(0,7) === sel.value; });
+    var sum = list.reduce(function(a,x){ return a + Number(x.amount); }, 0);
+    $("historySummary").innerHTML = list.length
+      ? "<b>" + list.length + "</b> " + (list.length === 1 ? "deposit" : "deposits") + " · total <b>" + fmtTk(sum) + "</b>" +
+        (data.openingBalance != null && !sel.value ? " · opening " + fmtTk(data.openingBalance) + " · balance <b>" + fmtTk(totalBalance(data)) + "</b>" : "")
+      : "";
+    $("historyList").innerHTML = list.length
+      ? '<ul class="dep-list">' + list.map(function(x){ return depositRow(x, balances[x.id], true); }).join("") + "</ul>"
+      : emptyState("cat-sleep",
+          data.deposits.length ? "No deposits in this month." : "No deposits yet — history starts with your first one.",
+          "Add a deposit", "deposit");
+  }
+
+  function renderTarget(){
+    var s = targetStats(state.data);
+    $("targetMain").innerHTML = s
+      ? '<div class="card">' + targetCardHtml(s, false) + "</div>"
+      : '<div class="card">' + emptyState("cat-target",
+          "No target set yet. Try ৳50,000 in 30 days — Minu will break it into a friendly daily amount.",
+          null, null) + "</div>";
+    $("targetFormTitle").textContent = s ? "Change target" : "Set a target";
+    $("tgtRemoveBtn").classList.toggle("hidden", !s);
+    if(s && document.activeElement !== $("tgtAmount") && !$("tgtAmount").value){
+      $("tgtAmount").value = s.t.amount;
+      $("tgtDays").value = s.t.days;
+      $("tgtStart").value = s.t.startDate;
+    }
+    updateTargetPreview();
+  }
+  function updateTargetPreview(){
+    var amt = parseFloat($("tgtAmount").value), days = parseInt($("tgtDays").value, 10);
+    var start = $("tgtStart").value || todayStr();
+    var box = $("tgtPreview");
+    if(!isFinite(amt) || amt <= 0 || !isFinite(days) || days < 1){
+      box.classList.add("hidden"); box.innerHTML = ""; return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = cat("cat-idea") + "<p>That's <b>" + fmtTk(Math.ceil(amt/days)) + " a day</b> from " +
+      esc(fmtDate(start)) + " to " + esc(fmtDate(addDays(start, days-1))) + ".</p>";
+  }
+
+  function renderSettings(){
+    var data = state.data;
+    if(document.activeElement !== $("openAmount")){
+      $("openAmount").value = data.openingBalance == null ? "" : data.openingBalance;
+    }
+    if(document.activeElement !== $("openDate")){
+      $("openDate").value = data.openingDate || todayStr();
+    }
+    $("connInfo").innerHTML = state.mode === "github"
+      ? '<div class="alert info" style="margin:0">' + cat("cat-check") + "<p>Connected to <b class=\"mono\">" +
+        esc(state.config.owner) + "/" + esc(state.config.repo) + "</b> · file <b class=\"mono\">" + DATA_PATH + "</b><br>" +
+        "Last synced: <b>" + (state.lastSynced ? esc(fmtDate(todayStr(state.lastSynced)) + ", " + fmtTime(nowTimeStr(state.lastSynced))) : "—") + "</b>" +
+        (state.config.remember ? "<br>Token remembered on this device." : "<br>Token not remembered — you'll paste it again next visit.") +
+        "</p></div>"
+      : '<div class="alert warn" style="margin:0">' + cat("cat-sleep") +
+        "<p><b>Preview mode</b> — not connected. Nothing is being saved.</p></div>";
+    $("settingsSyncBtn").disabled = state.mode !== "github";
+    $("disconnectBtn").disabled = state.mode !== "github";
+  }
+
+  function renderAll(){
+    if(!state.data) return;
+    renderDashboard(); renderDeposit(); renderHistory(); renderTarget(); renderSettings();
+  }
+
+  /* ---------------- actions: deposit / edit / delete ---------------- */
+  $("depDate").value = todayStr();
+  $("depTime").value = nowTimeStr();
+  $("tgtStart").value = todayStr();
+  ["depAmount","depDate"].forEach(function(id){
+    $(id).addEventListener("input", updateDepositPreview);
+    $(id).addEventListener("change", updateDepositPreview);
+  });
+  ["tgtAmount","tgtDays","tgtStart"].forEach(function(id){
+    $(id).addEventListener("input", updateTargetPreview);
+    $(id).addEventListener("change", updateTargetPreview);
+  });
+  document.querySelectorAll(".chips button").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("depAmount").value = b.getAttribute("data-amt");
+      updateDepositPreview();
+      $("depAmount").focus();
+    });
+  });
+  $("depositForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var amt = parseFloat($("depAmount").value);
+    var date = $("depDate").value, time = $("depTime").value || nowTimeStr();
+    var note = $("depNote").value.trim();
+    if(!isFinite(amt) || amt <= 0){ toast("Enter an amount above ৳0", "cat-idea"); return; }
+    if(!date){ toast("Pick the deposit date", "cat-idea"); return; }
+    var entry = { id: uid(), date: date, time: time, amount: Math.round(amt*100)/100, note: note, createdAt: new Date().toISOString() };
+    $("depSaveBtn").disabled = true;
+    saveChange(function(data){
+      if(data.deposits.some(function(x){ return x.id === entry.id; })) return false;
+      data.deposits.push(entry);
+    }, "MinuBank deposit " + fmtTk(entry.amount) + " on " + date,
+       "Saved " + fmtTk(entry.amount) + " — new balance " + fmtTk(totalBalance(state.data) + entry.amount))
+    .then(function(){
+      $("depAmount").value = ""; $("depNote").value = "";
+      $("depDate").value = todayStr(); $("depTime").value = nowTimeStr();
+      updateDepositPreview();
+    }).catch(function(){}).then(function(){ $("depSaveBtn").disabled = false; });
+  });
+
+  function findDeposit(id){
+    return state.data.deposits.filter(function(x){ return x.id === id; })[0];
+  }
+  function editDeposit(id){
+    var x = findDeposit(id);
+    if(!x) return;
+    openModal({
+      icon: "cat-edit", title: "Edit deposit", confirmLabel: "Save changes",
+      bodyHtml:
+        '<label class="f"><span>Amount (৳)</span><input type="number" id="editAmount" min="0.01" step="0.01" inputmode="decimal" value="' + esc(x.amount) + '"></label>' +
+        '<div class="row two">' +
+        '<label class="f"><span>Date</span><input type="date" id="editDate" aria-label="Edit deposit date" value="' + esc(x.date) + '"></label>' +
+        '<label class="f"><span>Time</span><input type="time" id="editTime" aria-label="Edit deposit time" value="' + esc(x.time || "00:00") + '"></label></div>' +
+        '<label class="f"><span>Note</span><input type="text" id="editNote" maxlength="120" value="' + esc(x.note || "") + '"></label>',
+      onConfirm: function(){
+        // values are read before modal closes via closure below
+      }
+    });
+    // Rebind confirm to capture field values before closing
+    $("modalConfirm").onclick = function(){
+      var amt = parseFloat($("editAmount").value);
+      var date = $("editDate").value, time = $("editTime").value || "00:00";
+      var note = $("editNote").value.trim();
+      if(!isFinite(amt) || amt <= 0 || !date){ toast("Amount and date are required", "cat-idea"); return; }
+      closeModal();
+      saveChange(function(data){
+        var found = false;
+        data.deposits.forEach(function(d){
+          if(d.id === id){ d.amount = Math.round(amt*100)/100; d.date = date; d.time = time; d.note = note; found = true; }
+        });
+        return found;
+      }, "MinuBank edit deposit " + fmtTk(amt) + " on " + date, "Deposit updated")
+      .catch(function(){});
+    };
+  }
+  function deleteDeposit(id){
+    var x = findDeposit(id);
+    if(!x) return;
+    openModal({
+      icon: "cat-delete", title: "Delete this deposit?", danger: true, confirmLabel: "Delete",
+      body: fmtTk(x.amount) + " on " + fmtDate(x.date) + " at " + fmtTime(x.time) +
+            (x.note ? " (" + x.note + ")" : "") + " will be removed and all balances recalculated. This is committed to GitHub too.",
+      onConfirm: function(){
+        saveChange(function(data){
+          var before = data.deposits.length;
+          data.deposits = data.deposits.filter(function(d){ return d.id !== id; });
+          return data.deposits.length !== before;
+        }, "MinuBank delete deposit " + fmtTk(x.amount) + " on " + x.date, "Deposit deleted")
+        .catch(function(){});
+      }
+    });
+  }
+  document.addEventListener("click", function(e){
+    var goto = e.target.closest("[data-goto]");
+    if(goto){ switchView(goto.getAttribute("data-goto")); return; }
+    var edit = e.target.closest("[data-edit]");
+    if(edit){ editDeposit(edit.getAttribute("data-edit")); return; }
+    var del = e.target.closest("[data-del]");
+    if(del){ deleteDeposit(del.getAttribute("data-del")); }
+  });
+  $("dashDepositBtn").addEventListener("click", function(){
+    $("depDate").value = todayStr(); $("depTime").value = nowTimeStr();
+    switchView("deposit"); updateDepositPreview();
+    setTimeout(function(){ $("depAmount").focus(); }, 60);
+  });
+  $("dashHistoryBtn").addEventListener("click", function(){ switchView("history"); });
+  $("historyMonth").addEventListener("change", renderHistory);
+
+  /* ---------------- actions: target & opening ---------------- */
+  $("targetForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var amt = parseFloat($("tgtAmount").value);
+    var days = parseInt($("tgtDays").value, 10);
+    var start = $("tgtStart").value || todayStr();
+    if(!isFinite(amt) || amt <= 0 || !isFinite(days) || days < 1){
+      toast("Enter a target amount and number of days", "cat-idea"); return;
+    }
+    $("tgtSaveBtn").disabled = true;
+    saveChange(function(data){
+      data.target = { amount: Math.round(amt*100)/100, days: days, startDate: start, createdAt: new Date().toISOString() };
+    }, "MinuBank target " + fmtTk(amt) + " in " + days + " days",
+       "Target set — " + fmtTk(Math.ceil(amt/days)) + " a day. Minu believes in you!")
+    .catch(function(){}).then(function(){ $("tgtSaveBtn").disabled = false; });
+  });
+  $("tgtRemoveBtn").addEventListener("click", function(){
+    openModal({
+      icon: "cat-delete", title: "Remove the target?", danger: true, confirmLabel: "Remove target",
+      body: "Your deposits and balance stay exactly as they are — only the target goes away.",
+      onConfirm: function(){
+        saveChange(function(data){ data.target = null; },
+          "MinuBank remove target", "Target removed").then(function(){
+            $("tgtAmount").value = ""; $("tgtDays").value = ""; $("tgtStart").value = todayStr();
+            renderTarget();
+          }).catch(function(){});
+      }
+    });
+  });
+  $("openingForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var amt = parseFloat($("openAmount").value);
+    var date = $("openDate").value || todayStr();
+    if(!isFinite(amt) || amt < 0){ toast("Enter the opening amount (৳0 is fine)", "cat-idea"); return; }
+    $("openSaveBtn").disabled = true;
+    saveChange(function(data){
+      data.openingBalance = Math.round(amt*100)/100;
+      data.openingDate = date;
+    }, "MinuBank opening balance " + fmtTk(amt), "Opening balance saved")
+    .then(function(){ switchView("dashboard"); })
+    .catch(function(){}).then(function(){ $("openSaveBtn").disabled = false; });
+  });
+
+  /* ---------------- boot ---------------- */
+  refreshForgetButton();
+  var stored = loadStoredConfig();
+  if(stored && stored.owner && stored.repo && stored.token){
+    $("ghOwner").value = stored.owner;
+    $("ghRepo").value = stored.repo;
+    connect(stored);
+  } else {
+    showScreen("connect");
+  }
+})();
+</script>
+</body>
+</html>
