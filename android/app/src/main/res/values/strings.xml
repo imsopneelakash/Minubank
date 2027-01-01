@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MinuBank</string>
+    <!-- OWNER: paste the Web client ID (OAuth client type 3) from the
+         Firebase console / google-services.json here. It looks like
+         123456789012-abcdef.apps.googleusercontent.com and is required
+         for native Google Sign-In in the APK. -->
+    <string name="google_web_client_id">REPLACE_ME_WEB_CLIENT_ID</string>
+</resources>

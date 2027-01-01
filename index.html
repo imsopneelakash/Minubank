@@ -164,7 +164,19 @@
   .alert p{margin:0}
   .alert .btn{margin-top:10px}
 
-  /* ---------- connect ---------- */
+  /* ---------- login ---------- */
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
+    background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:999px;
+    padding:14px 20px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;
+    box-shadow:0 2px 8px rgba(23,51,44,.10)}
+  .google-btn:hover{background:#f8fafd}
+  .google-btn:disabled{opacity:.55;cursor:wait}
+  .google-btn svg{width:22px;height:22px;flex:none}
+  .user-chip{display:flex;align-items:center;gap:12px}
+  .user-chip img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+  .user-chip .uc-name{font-weight:900}
+  .user-chip .uc-mail{color:var(--muted);font-size:14px;word-break:break-all}
+
   .connect-grid{display:grid;gap:18px;align-items:start}
   @media (min-width:920px){.connect-grid{grid-template-columns:1.05fr .95fr}}
   .hero-cat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 4px 0}
@@ -176,13 +188,6 @@
   .steps li svg{width:40px;height:40px;flex:0 0 auto}
   .steps b{color:var(--teal)}
   .steps code{background:var(--teal-soft);padding:1px 7px;border-radius:7px;font-family:ui-monospace,monospace;font-size:.92em;white-space:nowrap}
-  .token-row{position:relative}
-  .token-row input{padding-right:86px}
-  .token-row button{
-    position:absolute;right:6px;top:50%;transform:translateY(-50%);
-    border:none;background:var(--teal-soft);color:var(--teal);font-weight:900;
-    border-radius:10px;padding:0 14px;min-height:38px;font-size:.88rem;
-  }
 
   /* ---------- dashboard ---------- */
   .balance-card{
@@ -414,65 +419,42 @@
     </div>
     <div class="top-right">
       <span class="sync-pill hidden" id="syncPill"><span class="sync-dot"></span><span id="syncText">Not connected</span></span>
-      <button class="icon-btn hidden" id="refreshBtn" type="button" aria-label="Sync now from GitHub" title="Sync now">
+      <button class="icon-btn hidden" id="refreshBtn" type="button" aria-label="Sync now" title="Sync now">
         <svg aria-hidden="true"><use href="#cat-sync"/></svg>
       </button>
     </div>
   </div>
 </header>
 
-<!-- ============ CONNECT SCREEN ============ -->
+<!-- ============ LOGIN SCREEN ============ -->
 <section id="connectScreen" class="wrap">
   <main style="padding-top:22px">
     <div class="connect-grid">
       <div class="hero-cat">
         <svg class="big-cat" viewBox="0 0 64 64" role="img" aria-label="Minu the cat holding a coin"><use href="#cat-logo"/></svg>
-        <h2>Minu keeps your savings<br>in your own GitHub</h2>
-        <p>Your deposits, balance and target live in a private GitHub repository — so the same account shows up on your phone, computer, everywhere. Connect once on each device.</p>
+        <h2>Minu keeps your savings<br>safe in your account</h2>
+        <p>Your deposits, balance and target are saved to your own account — so the same savings show up on your phone, computer, everywhere. Sign in once on each device.</p>
         <ol class="steps">
-          <li><svg aria-hidden="true"><use href="#cat-lock"/></svg><span><b>1. Private data repo:</b> your savings are stored as <code>data.json</code> inside the private repo <code>minubank-data</code>. Only you can see it. The public <code>minubank</code> repo holds only this app's code — no money data.</span></li>
-          <li><svg aria-hidden="true"><use href="#cat-settings"/></svg><span><b>2. Make a token:</b> on GitHub go to <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Choose <b>Only select repositories → minubank-data</b>, then under <b>Repository permissions</b> set <b>Contents: Read and write</b>. Nothing else.</span></li>
-          <li><svg aria-hidden="true"><use href="#cat-check"/></svg><span><b>3. Paste it here</b> (never in chat). MinuBank checks the repo, creates <code>data.json</code> if needed, and from then on every deposit you save is committed to GitHub and syncs to your other devices.</span></li>
+          <li><svg aria-hidden="true"><use href="#cat-lock"/></svg><span><b>Private by design:</b> only your Google account can read or change your savings. Nobody else — not even another MinuBank user — can see them.</span></li>
+          <li><svg aria-hidden="true"><use href="#cat-sync"/></svg><span><b>Synced everywhere:</b> add a deposit on your phone and it appears on your computer right away, with previous balance + today's deposit = new balance.</span></li>
+          <li><svg aria-hidden="true"><use href="#cat-target"/></svg><span><b>Targets that keep up:</b> set an amount and a number of days — Minu updates what remains, the days left and what to save per day, every day.</span></li>
         </ol>
       </div>
 
       <div class="card">
-        <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>Connect GitHub</h3>
-        <p class="hint">This is your login. The token stays on this device only and is sent only to GitHub.</p>
+        <h3><svg aria-hidden="true"><use href="#cat-logo"/></svg>Welcome to MinuBank</h3>
+        <p class="hint">Sign in to see your savings. New here? Signing in creates your blank account — Minu starts from zero and you set your opening balance yourself.</p>
         <div id="connectError"></div>
-        <form id="connectForm">
-          <div class="row two">
-            <label class="f"><span>GitHub username</span>
-              <input type="text" id="ghOwner" value="imsopneelakash" autocomplete="username" required>
-            </label>
-            <label class="f"><span>Private data repo</span>
-              <input type="text" id="ghRepo" value="minubank-data" required>
-            </label>
-          </div>
-          <label class="f"><span>Fine-grained token</span>
-            <span class="token-row">
-              <input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off" required>
-              <button type="button" id="toggleToken">Show</button>
-            </span>
-            <small>Scoped to the <b>minubank-data</b> repo only, with Contents read &amp; write. If a device is lost, revoke the token on GitHub and your savings stay safe.</small>
-          </label>
-          <label class="check">
-            <input type="checkbox" id="rememberToken" checked>
-            <span>Remember on this device<small>So you don't paste the token every time. Untick on a shared computer.</small></span>
-          </label>
-          <button class="btn block" type="submit" id="connectBtn">
-            <svg aria-hidden="true"><use href="#cat-logo"/></svg>Connect &amp; sync
-          </button>
-        </form>
+        <button class="google-btn" type="button" id="googleSignInBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          Continue with Google
+        </button>
         <div style="margin-top:14px;display:grid;gap:10px">
           <button class="btn secondary block" type="button" id="previewBtn">
-            <svg aria-hidden="true"><use href="#cat-home"/></svg>Preview without connecting
-          </button>
-          <button class="btn danger block hidden" type="button" id="forgetSavedBtn">
-            <svg aria-hidden="true"><use href="#cat-delete"/></svg>Forget saved token on this device
+            <svg aria-hidden="true"><use href="#cat-home"/></svg>Preview without signing in
           </button>
         </div>
-        <p class="hint" style="margin:14px 0 0">Preview starts blank and keeps nothing after you close the page — connect GitHub to save for real.</p>
+        <p class="hint" style="margin:14px 0 0">Preview starts blank and keeps nothing after you close the page — sign in to save for real.</p>
       </div>
     </div>
   </main>
@@ -482,7 +464,7 @@
 <section id="loadingScreen" class="wrap hidden">
   <div class="loading">
     <svg aria-hidden="true"><use href="#cat-sync"/></svg>
-    <p id="loadingText">Minu is fetching your savings from GitHub…</p>
+    <p id="loadingText">Minu is fetching your savings…</p>
   </div>
 </section>
 
@@ -502,8 +484,8 @@
     <div id="previewBanner" class="alert warn hidden">
       <svg aria-hidden="true"><use href="#cat-sleep"/></svg>
       <div>
-        <p><b>Preview mode.</b> Nothing here is saved — entries disappear when you close the page. Connect GitHub to keep and sync your savings.</p>
-        <button class="btn small" type="button" id="bannerConnectBtn"><svg aria-hidden="true"><use href="#cat-sync"/></svg>Connect GitHub</button>
+        <p><b>Preview mode.</b> Nothing here is saved — entries disappear when you close the page. Sign in with Google to keep and sync your savings.</p>
+        <button class="btn small" type="button" id="bannerConnectBtn"><svg aria-hidden="true"><use href="#cat-sync"/></svg>Sign in</button>
       </div>
     </div>
 
@@ -577,7 +559,7 @@
     <!-- ===== DEPOSIT ===== -->
     <section class="view" id="view-deposit">
       <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-deposit"/></svg>Daily deposit</h2>
-      <p class="view-sub">Date-wise টাকা জমা রাখুন — saved straight to GitHub, synced everywhere.</p>
+      <p class="view-sub">Date-wise টাকা জমা রাখুন — saved to your account, synced everywhere.</p>
       <div class="grid cols-2">
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>New deposit</h3>
@@ -663,7 +645,7 @@
     <!-- ===== SETTINGS ===== -->
     <section class="view" id="view-settings">
       <h2 class="view-title"><svg aria-hidden="true"><use href="#cat-settings"/></svg>Settings</h2>
-      <p class="view-sub">Opening balance, GitHub connection and backup.</p>
+      <p class="view-sub">Opening balance, your account and backup.</p>
       <div class="grid cols-2">
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Opening balance</h3>
@@ -682,7 +664,7 @@
         </div>
 
         <div class="card">
-          <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>GitHub sync</h3>
+          <h3><svg aria-hidden="true"><use href="#cat-sync"/></svg>Your account</h3>
           <div id="connInfo"></div>
           <div style="display:grid;gap:10px;margin-top:14px">
             <button class="btn secondary block" type="button" id="settingsSyncBtn">
@@ -692,34 +674,66 @@
               <svg aria-hidden="true"><use href="#cat-coin"/></svg>Download backup (JSON)
             </button>
             <button class="btn danger block" type="button" id="disconnectBtn">
-              <svg aria-hidden="true"><use href="#cat-lock"/></svg>Disconnect this device
+              <svg aria-hidden="true"><use href="#cat-lock"/></svg>Sign out
             </button>
           </div>
-          <p class="hint" style="margin:14px 0 0">Disconnecting only forgets the token on this device. Your savings stay safe in the private <span class="mono">minubank-data</span> repo.</p>
+          <p class="hint" style="margin:14px 0 0">Signing out only ends the session on this device. Your savings stay safe in your account and sync back when you sign in again.</p>
         </div>
       </div>
     </section>
   </main>
-  <footer>MinuBank 🐾 your savings live in your private GitHub repo — Minu just keeps the count.</footer>
+  <footer>MinuBank 🐾 your savings live in your own account — Minu just keeps the count.</footer>
 </div>
 
 <div id="modalRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script type="module">
+/* =====================================================================
+   MinuBank v2 — Firebase Google login + Firestore sync
+   ---------------------------------------------------------------------
+   OWNER: paste your Firebase web config below (Firebase console ->
+   Project settings -> Your apps -> Web app). These values are public
+   identifiers, not secrets; access is controlled by firestore.rules.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDifDgTSzHVIzellFjFEP1maBTbDZDP6LA",
+  authDomain: "minubank-b34c7.firebaseapp.com",
+  projectId: "minubank-b34c7",
+  storageBucket: "minubank-b34c7.firebasestorage.app",
+  messagingSenderId: "624292164053",
+  appId: "1:624292164053:web:787c1ec0580c357c2f4d5c"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, signInWithCredential, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseReady = !JSON.stringify(firebaseConfig).includes("REPLACE_ME");
+let auth = null, db = null;
+if (firebaseReady) {
+  const fbApp = initializeApp(firebaseConfig);
+  auth = getAuth(fbApp);
+  db = getFirestore(fbApp);
+}
+
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
-  var STORE_KEY = "minubank_github_config_v1";
-  var DATA_PATH = "data.json";
 
   var state = {
-    mode: "none",            // "github" | "preview"
-    config: null,            // {owner, repo, token, remember}
+    mode: "none",            // "cloud" | "preview" | "none"
+    user: null,              // Firebase user {uid, displayName, email, photoURL}
     data: null,              // savings data object
-    sha: null,               // data.json blob sha on GitHub
     lastSynced: null,
-    busy: false
+    busy: false,
+    unsub: null,             // Firestore listener unsubscribe
+    creatingDoc: false
   };
 
   /* ---------------- helpers ---------------- */
@@ -851,79 +865,23 @@
     return map;
   }
 
-  /* ---------------- GitHub API ---------------- */
-  function ghHeaders(token){
-    return {
-      "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + token,
-      "X-GitHub-Api-Version": "2022-11-28"
-    };
+  /* ---------------- cloud document ----------------
+     One Firestore document per user: users/{uid}, mirroring the data
+     schema (openingBalance, openingDate, deposits[], target) plus
+     updatedAt. firestore.rules lets only that user touch it. */
+  function userDocRef(){
+    return doc(db, "users", state.user.uid);
   }
-  function ghUrl(cfg, suffix){
-    return "https://api.github.com/repos/" + encodeURIComponent(cfg.owner) + "/" +
-           encodeURIComponent(cfg.repo) + suffix;
+  function cloudError(err){
+    var code = err && err.code ? String(err.code) : "";
+    if(code.indexOf("permission-denied") >= 0)
+      return "Access denied. Your account could not open its savings — please sign out and sign in again.";
+    if(code.indexOf("unavailable") >= 0 || code.indexOf("network") >= 0)
+      return "Could not reach the server. Check your internet connection and try again.";
+    if(code.indexOf("unauthenticated") >= 0)
+      return "Your session has ended. Please sign in again.";
+    return (err && err.message) ? err.message : "Something went wrong while syncing. Please try again.";
   }
-  function b64EncodeUtf8(str){
-    var bytes = new TextEncoder().encode(str), bin = "";
-    for(var i=0;i<bytes.length;i+=0x8000){
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
-    }
-    return btoa(bin);
-  }
-  function b64DecodeUtf8(b64){
-    var bin = atob(String(b64).replace(/\s/g,""));
-    var bytes = new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-  function ghError(status, body){
-    var msg = (body && body.message) ? body.message : "";
-    if(status === 401) return "GitHub rejected the token (401). Check it was copied fully and hasn't expired.";
-    if(status === 403) return "GitHub refused access (403). The token needs Contents: Read and write on the data repo. " + msg;
-    if(status === 404) return "Repo not found (404). Check the username and repo name, and that the token was granted access to this repo.";
-    if(status === 409 || status === 422) return "The data changed on another device just now. Minu will re-sync — please try again.";
-    return "GitHub error " + status + (msg ? ": " + msg : "");
-  }
-  function ghFetch(cfg, suffix, options){
-    options = options || {};
-    var headers = ghHeaders(cfg.token);
-    if(options.body) headers["Content-Type"] = "application/json";
-    options.headers = headers;
-    return fetch(ghUrl(cfg, suffix), options).then(function(res){
-      return res.text().then(function(text){
-        var body = null;
-        try{ body = text ? JSON.parse(text) : null; }catch(e){}
-        return { status: res.status, ok: res.ok, body: body };
-      });
-    }, function(){
-      throw new Error("Could not reach GitHub. Check your internet connection and try again.");
-    });
-  }
-  function fetchRemote(cfg){
-    return ghFetch(cfg, "/contents/" + DATA_PATH).then(function(r){
-      if(r.status === 404) return { exists:false, data: blankData(), sha: null };
-      if(!r.ok) throw new Error(ghError(r.status, r.body));
-      var data;
-      try{ data = normalizeData(JSON.parse(b64DecodeUtf8(r.body.content))); }
-      catch(e){ throw new Error("data.json in the repo could not be read. It may have been edited by hand into invalid JSON."); }
-      return { exists:true, data:data, sha:r.body.sha };
-    });
-  }
-  function pushRemote(cfg, data, sha, message){
-    var payload = {
-      message: message || "MinuBank update",
-      content: b64EncodeUtf8(JSON.stringify(data, null, 2) + "\n")
-    };
-    if(sha) payload.sha = sha;
-    return ghFetch(cfg, "/contents/" + DATA_PATH, {
-      method: "PUT",
-      body: JSON.stringify(payload)
-    }).then(function(r){
-      if(!r.ok) throw new Error(ghError(r.status, r.body));
-      return r.body.content.sha;
-    });
-  }
-
   /* ---------------- sync state UI ---------------- */
   function setSync(kind, text){
     var pill = $("syncPill");
@@ -933,30 +891,16 @@
   }
   function syncedLabel(){
     if(state.mode === "preview") return "Preview — not saved";
-    if(!state.lastSynced) return "Connected";
+    if(!state.lastSynced) return "Signed in";
     return "Synced " + fmtTime(nowTimeStr(state.lastSynced));
   }
 
-  /* ---------------- persistence of token (this device only) ---------------- */
-  function storeConfig(cfg){
-    try{
-      if(cfg && cfg.remember) localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
-      else localStorage.removeItem(STORE_KEY);
-    }catch(e){}
-  }
-  function loadStoredConfig(){
-    try{
-      var raw = localStorage.getItem(STORE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    }catch(e){ return null; }
-  }
-  function clearStoredConfig(){
-    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
-  }
-
   /* ---------------- save pipeline ----------------
-     Every change: fetch the freshest data.json first (so another
-     device's deposit is never overwritten), apply the change, commit. */
+     Every change runs inside a Firestore transaction: read the freshest
+     document first, apply the change to that copy, then write. A deposit
+     added on another device a second ago is therefore merged in, never
+     overwritten (deposits are keyed by id; edits/deletes act by id;
+     opening balance and target are last-write-wins). */
   function saveChange(mutator, message, successMsg){
     if(state.busy) return Promise.reject(new Error("Minu is still syncing — one moment."));
     state.busy = true;
@@ -973,38 +917,40 @@
       return Promise.resolve(true);
     }
 
-    var cfg = state.config;
-    return fetchRemote(cfg).then(function(remote){
-      var data = remote.data;
-      if(mutator(data) === false){
-        state.data = data; state.sha = remote.sha; state.lastSynced = new Date();
-        done(); setSync("ok", syncedLabel()); renderAll();
-        return false;
-      }
-      data.updatedAt = new Date().toISOString();
-      return pushRemote(cfg, data, remote.sha, message).then(function(newSha){
-        state.data = data; state.sha = newSha; state.lastSynced = new Date();
-        done(); setSync("ok", syncedLabel()); renderAll();
-        if(successMsg) toast(successMsg, "cat-check");
-        return true;
+    var ref = userDocRef();
+    var applied = false;
+    return runTransaction(db, function(tx){
+      return tx.get(ref).then(function(snap){
+        var data = snap.exists() ? normalizeData(snap.data()) : blankData();
+        if(mutator(data) === false) return data;
+        applied = true;
+        data.updatedAt = new Date().toISOString();
+        tx.set(ref, data);
+        return data;
       });
+    }).then(function(data){
+      state.data = data; state.lastSynced = new Date();
+      done(); setSync("ok", syncedLabel()); renderAll();
+      if(applied && successMsg) toast(successMsg, "cat-check");
+      return applied;
     }).catch(function(err){
       done(); setSync("err", "Sync failed");
-      toast(err.message, "cat-sleep");
+      toast(cloudError(err), "cat-sleep");
       throw err;
     });
   }
 
-  function refreshFromGitHub(showToast){
-    if(state.mode !== "github") return Promise.resolve();
+  function refreshFromCloud(showToast){
+    if(state.mode !== "cloud") return Promise.resolve();
     setSync("busy", "Syncing…");
-    return fetchRemote(state.config).then(function(remote){
-      state.data = remote.data; state.sha = remote.sha; state.lastSynced = new Date();
+    return getDoc(userDocRef()).then(function(snap){
+      if(snap.exists()) state.data = normalizeData(snap.data());
+      state.lastSynced = new Date();
       setSync("ok", syncedLabel()); renderAll();
-      if(showToast) toast("Up to date with GitHub", "cat-sync");
+      if(showToast) toast("Up to date", "cat-sync");
     }).catch(function(err){
       setSync("err", "Sync failed");
-      toast(err.message, "cat-sleep");
+      toast(cloudError(err), "cat-sleep");
     });
   }
 
@@ -1013,7 +959,7 @@
     $("connectScreen").classList.toggle("hidden", name !== "connect");
     $("loadingScreen").classList.toggle("hidden", name !== "loading");
     $("appScreen").classList.toggle("hidden", name !== "app");
-    $("refreshBtn").classList.toggle("hidden", !(name === "app" && state.mode === "github"));
+    $("refreshBtn").classList.toggle("hidden", !(name === "app" && state.mode === "cloud"));
     if(name !== "app") $("syncPill").classList.add("hidden");
   }
   function switchView(name){
@@ -1029,7 +975,7 @@
     b.addEventListener("click", function(){ switchView(b.getAttribute("data-view")); });
   });
 
-  /* ---------------- connect flow ---------------- */
+  /* ---------------- sign-in flow ---------------- */
   function connectError(msg){
     $("connectError").innerHTML = msg
       ? '<div class="alert err">' + cat("cat-sleep") + "<p>" + esc(msg) + "</p></div>"
@@ -1038,104 +984,142 @@
   function enterApp(){
     $("previewBanner").classList.toggle("hidden", state.mode !== "preview");
     showScreen("app");
-    setSync(state.mode === "github" ? "ok" : "", syncedLabel());
+    setSync(state.mode === "cloud" ? "ok" : "", syncedLabel());
     switchView("dashboard");
     renderAll();
   }
-  function connect(cfg){
-    showScreen("loading");
-    $("loadingText").textContent = "Minu is checking " + cfg.owner + "/" + cfg.repo + " on GitHub…";
-    // 1) repo must exist & be visible to the token
-    return ghFetch(cfg, "").then(function(r){
-      if(!r.ok) throw new Error(ghError(r.status, r.body));
-      if(r.body && r.body.private === false){
-        throw new Error("“" + cfg.repo + "” is a PUBLIC repo — your savings must never go there. Make it private (repo Settings → Danger Zone → Change visibility), then connect again.");
-      }
-      // 2) read data.json, create it blank if this is the first connect
-      return fetchRemote(cfg);
-    }).then(function(remote){
-      state.config = cfg; state.mode = "github";
-      state.data = remote.data; state.sha = remote.sha; state.lastSynced = new Date();
-      storeConfig(cfg);
-      if(!remote.exists){
-        return pushRemote(cfg, remote.data, null, "MinuBank: create savings database").then(function(sha){
-          state.sha = sha; state.lastSynced = new Date();
-          enterApp();
-          toast("Connected — data.json created in " + cfg.repo, "cat-party");
-        });
-      }
-      enterApp();
-      toast("Connected — savings synced from GitHub", "cat-check");
-    }).catch(function(err){
-      showScreen("connect");
-      connectError(err.message);
-      refreshForgetButton();
-    });
+  function authErrorText(err){
+    var code = err && err.code ? String(err.code) : "";
+    if(code.indexOf("popup-closed-by-user") >= 0 || code.indexOf("cancelled-popup-request") >= 0)
+      return "Sign-in was cancelled. Tap Continue with Google when you are ready.";
+    if(code.indexOf("unauthorized-domain") >= 0)
+      return "This website is not yet allowed for sign-in. (Owner: add this domain in Firebase console → Authentication → Settings → Authorized domains.)";
+    if(code.indexOf("network-request-failed") >= 0)
+      return "Could not reach Google. Check your internet connection and try again.";
+    if(code.indexOf("operation-not-allowed") >= 0)
+      return "Google sign-in is not enabled yet. (Owner: enable it in Firebase console → Authentication → Sign-in method.)";
+    return cloudError(err);
   }
-  function refreshForgetButton(){
-    $("forgetSavedBtn").classList.toggle("hidden", !loadStoredConfig());
+  function setSignInBusy(busy){
+    var btn = $("googleSignInBtn");
+    btn.disabled = busy;
+    btn.lastChild.textContent = busy ? " Signing in…" : " Continue with Google";
   }
-  $("connectForm").addEventListener("submit", function(e){
-    e.preventDefault();
+  function startGoogleSignIn(){
     connectError("");
-    var cfg = {
-      owner: $("ghOwner").value.trim(),
-      repo: $("ghRepo").value.trim(),
-      token: $("ghToken").value.trim(),
-      remember: $("rememberToken").checked
-    };
-    if(!cfg.owner || !cfg.repo || !cfg.token){
-      connectError("Please fill in username, repo and token.");
+    if(!firebaseReady){
+      connectError("Sign-in is not set up yet. (Owner: paste the Firebase config at the top of the auth script in index.html.)");
       return;
     }
-    $("connectBtn").disabled = true;
-    connect(cfg).then(function(){ $("connectBtn").disabled = false; });
-  });
-  $("toggleToken").addEventListener("click", function(){
-    var input = $("ghToken");
-    var show = input.type === "password";
-    input.type = show ? "text" : "password";
-    this.textContent = show ? "Hide" : "Show";
-  });
+    setSignInBusy(true);
+    // Inside the Android app, use the native Google account picker;
+    // it hands an ID token back through __minubankGoogleIdToken below.
+    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.signInWithGoogle === "function"){
+      try{ window.MinuBankAndroid.signInWithGoogle(); }
+      catch(e){ setSignInBusy(false); connectError("Could not open the Google account picker. Please try again."); }
+      return;
+    }
+    var provider = new GoogleAuthProvider();
+    signInWithPopup(auth, provider).catch(function(err){
+      var code = err && err.code ? String(err.code) : "";
+      if(code.indexOf("popup-blocked") >= 0 || code.indexOf("operation-not-supported") >= 0){
+        return signInWithRedirect(auth, provider);
+      }
+      setSignInBusy(false);
+      connectError(authErrorText(err));
+    });
+  }
+  // Called by the Android app with a Google ID token.
+  window.__minubankGoogleIdToken = function(idToken){
+    if(!firebaseReady || !idToken){ setSignInBusy(false); return; }
+    signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
+      .catch(function(err){ setSignInBusy(false); connectError(authErrorText(err)); });
+  };
+  // Called by the Android app when native sign-in fails or is cancelled.
+  window.__minubankGoogleSignInError = function(message){
+    setSignInBusy(false);
+    connectError(message || "Sign-in was cancelled. Tap Continue with Google when you are ready.");
+  };
+  $("googleSignInBtn").addEventListener("click", startGoogleSignIn);
   $("previewBtn").addEventListener("click", function(){
-    state.mode = "preview"; state.config = null;
-    state.data = blankData(); state.sha = null; state.lastSynced = null;
+    state.mode = "preview"; state.user = null;
+    state.data = blankData(); state.lastSynced = null;
     enterApp();
   });
   $("bannerConnectBtn").addEventListener("click", function(){
-    state.mode = "none"; showScreen("connect"); refreshForgetButton();
+    state.mode = "none"; showScreen("connect");
   });
-  $("forgetSavedBtn").addEventListener("click", function(){
-    clearStoredConfig();
-    $("ghToken").value = "";
-    refreshForgetButton();
-    toast("Saved token forgotten on this device", "cat-lock");
-  });
-  $("refreshBtn").addEventListener("click", function(){ refreshFromGitHub(true); });
-  $("settingsSyncBtn").addEventListener("click", function(){ refreshFromGitHub(true); });
+  $("refreshBtn").addEventListener("click", function(){ refreshFromCloud(true); });
+  $("settingsSyncBtn").addEventListener("click", function(){ refreshFromCloud(true); });
   $("disconnectBtn").addEventListener("click", function(){
     openModal({
-      icon: "cat-lock", title: "Disconnect this device?",
-      body: "The token will be forgotten here and you'll need to paste it again to reconnect. Your savings stay safe in the private GitHub repo.",
-      confirmLabel: "Disconnect", danger: true,
+      icon: "cat-lock", title: "Sign out?",
+      body: "You will need to sign in with Google again on this device. Your savings stay safe in your account.",
+      confirmLabel: "Sign out", danger: true,
       onConfirm: function(){
-        clearStoredConfig();
-        state.mode = "none"; state.config = null; state.data = null; state.sha = null;
-        $("ghToken").value = "";
-        showScreen("connect"); refreshForgetButton();
-        toast("Disconnected from this device", "cat-lock");
+        if(auth) signOut(auth).catch(function(){});
+        toast("Signed out", "cat-lock");
       }
     });
   });
   $("exportBtn").addEventListener("click", function(){
-    var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+    var filename = "minubank-backup-" + todayStr() + ".json";
+    var text = JSON.stringify(state.data, null, 2);
+    // Inside the Android app, save through the native bridge
+    // (WebView cannot download blob: URLs by itself).
+    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.saveBackup === "function"){
+      window.MinuBankAndroid.saveBackup(filename, text);
+      toast("Backup saved to Downloads", "cat-coin");
+      return;
+    }
+    var blob = new Blob([text], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "minubank-backup-" + todayStr() + ".json";
+    a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
     toast("Backup downloaded", "cat-coin");
   });
+
+  /* Signed-in session: subscribe to users/{uid}; a brand-new user
+     starts blank and their document is created on first sign-in. */
+  function onSignedIn(user){
+    state.user = user; state.mode = "cloud"; state.creatingDoc = false;
+    showScreen("loading");
+    $("loadingText").textContent = "Minu is fetching your savings…";
+    if(state.unsub) state.unsub();
+    state.unsub = onSnapshot(userDocRef(), function(snap){
+      if(!snap.exists()){
+        if(!state.creatingDoc){
+          state.creatingDoc = true;
+          setDoc(userDocRef(), blankData()).catch(function(err){
+            state.creatingDoc = false;
+            showScreen("connect"); connectError(cloudError(err));
+          });
+        }
+        return;
+      }
+      var firstLoad = !state.data;
+      state.data = normalizeData(snap.data());
+      state.lastSynced = new Date();
+      setSignInBusy(false);
+      if(firstLoad){
+        enterApp();
+        toast("Welcome" + (user.displayName ? ", " + user.displayName.split(" ")[0] : "") + " — savings synced", "cat-check");
+      } else if(!state.busy){
+        setSync("ok", syncedLabel()); renderAll();
+      }
+    }, function(err){
+      showScreen("connect"); connectError(cloudError(err));
+    });
+  }
+  function onSignedOut(){
+    if(state.unsub){ state.unsub(); state.unsub = null; }
+    if(state.mode === "preview") return;
+    state.mode = "none"; state.user = null; state.data = null; state.lastSynced = null;
+    setSignInBusy(false);
+    showScreen("connect");
+  }
 
   /* ---------------- modal ---------------- */
   function closeModal(){ $("modalRoot").innerHTML = ""; }
@@ -1441,16 +1425,22 @@
     if(document.activeElement !== $("openDate")){
       $("openDate").value = data.openingDate || todayStr();
     }
-    $("connInfo").innerHTML = state.mode === "github"
-      ? '<div class="alert info" style="margin:0">' + cat("cat-check") + "<p>Connected to <b class=\"mono\">" +
-        esc(state.config.owner) + "/" + esc(state.config.repo) + "</b> · file <b class=\"mono\">" + DATA_PATH + "</b><br>" +
-        "Last synced: <b>" + (state.lastSynced ? esc(fmtDate(todayStr(state.lastSynced)) + ", " + fmtTime(nowTimeStr(state.lastSynced))) : "—") + "</b>" +
-        (state.config.remember ? "<br>Token remembered on this device." : "<br>Token not remembered — you'll paste it again next visit.") +
-        "</p></div>"
-      : '<div class="alert warn" style="margin:0">' + cat("cat-sleep") +
-        "<p><b>Preview mode</b> — not connected. Nothing is being saved.</p></div>";
-    $("settingsSyncBtn").disabled = state.mode !== "github";
-    $("disconnectBtn").disabled = state.mode !== "github";
+    if(state.mode === "cloud" && state.user){
+      var u = state.user;
+      $("connInfo").innerHTML =
+        '<div class="user-chip">' +
+        (u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer">' : cat("cat-logo")) +
+        '<div><div class="uc-name">' + esc(u.displayName || "MinuBank user") + "</div>" +
+        '<div class="uc-mail">' + esc(u.email || "") + "</div></div></div>" +
+        '<p class="hint" style="margin:12px 0 0">Signed in with Google · Last synced: <b>' +
+        (state.lastSynced ? esc(fmtDate(todayStr(state.lastSynced)) + ", " + fmtTime(nowTimeStr(state.lastSynced))) : "—") +
+        "</b>. Only this account can see these savings.</p>";
+    } else {
+      $("connInfo").innerHTML = '<div class="alert warn" style="margin:0">' + cat("cat-sleep") +
+        "<p><b>Preview mode</b> — not signed in. Nothing is being saved.</p></div>";
+    }
+    $("settingsSyncBtn").disabled = state.mode !== "cloud";
+    $("disconnectBtn").disabled = state.mode !== "cloud";
   }
 
   function renderAll(){
@@ -1539,7 +1529,7 @@
     openModal({
       icon: "cat-delete", title: "Delete this deposit?", danger: true, confirmLabel: "Delete",
       body: fmtTk(x.amount) + " on " + fmtDate(x.date) + " at " + fmtTime(x.time) +
-            (x.note ? " (" + x.note + ")" : "") + " will be removed and all balances recalculated. This is committed to GitHub too.",
+            (x.note ? " (" + x.note + ")" : "") + " will be removed and all balances recalculated. This syncs to your other devices too.",
       onConfirm: function(){
         saveChange(function(data){
           var before = data.deposits.length;
@@ -1610,14 +1600,17 @@
   });
 
   /* ---------------- boot ---------------- */
-  refreshForgetButton();
-  var stored = loadStoredConfig();
-  if(stored && stored.owner && stored.repo && stored.token){
-    $("ghOwner").value = stored.owner;
-    $("ghRepo").value = stored.repo;
-    connect(stored);
+  if(firebaseReady){
+    showScreen("loading");
+    $("loadingText").textContent = "Minu is checking your sign-in…";
+    getRedirectResult(auth).catch(function(err){ connectError(authErrorText(err)); });
+    onAuthStateChanged(auth, function(user){
+      if(user) onSignedIn(user);
+      else onSignedOut();
+    });
   } else {
     showScreen("connect");
+    connectError("Sign-in is not set up yet. (Owner: paste the Firebase config at the top of the auth script in index.html.)");
   }
 })();
 </script>

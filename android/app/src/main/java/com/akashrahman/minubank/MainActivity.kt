@@ -1,0 +1,310 @@
+package com.akashrahman.minubank
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.ContentValues
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.view.View
+import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.ProgressBar
+import android.widget.Toast
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.io.File
+import java.util.Locale
+
+/**
+ * MinuBank Android app: a thin WebView wrapper around the live web app,
+ * so the APK and the web version always update together. Google sign-in
+ * is native (Credential Manager): the page calls
+ * MinuBankAndroid.signInWithGoogle(), Android shows the account picker
+ * and returns a Google ID token via window.__minubankGoogleIdToken(),
+ * which the page exchanges for a Firebase session.
+ */
+class MainActivity : Activity() {
+
+    companion object {
+        const val APP_URL = "https://imsopneelakash.github.io/Minubank/"
+    }
+
+    private lateinit var webView: WebView
+    private lateinit var swipeRefresh: SwipeRefreshLayout
+    private lateinit var loading: ProgressBar
+    private var showingErrorPage = false
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        webView = findViewById(R.id.webView)
+        swipeRefresh = findViewById(R.id.swipeRefresh)
+        loading = findViewById(R.id.loading)
+
+        swipeRefresh.setColorSchemeResources(R.color.brand_teal)
+        swipeRefresh.setOnRefreshListener {
+            showingErrorPage = false
+            webView.reload()
+        }
+
+        with(webView.settings) {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            cacheMode = WebSettings.LOAD_DEFAULT
+            loadWithOverviewMode = true
+            useWideViewPort = true
+            builtInZoomControls = false
+            displayZoomControls = false
+            mediaPlaybackRequiresUserGesture = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest
+            ): Boolean {
+                val url = request.url.toString()
+                return if (isExternalScheme(url)) {
+                    openExternal(url)
+                    true
+                } else {
+                    false // load inside the WebView
+                }
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                loading.visibility = View.GONE
+                swipeRefresh.isRefreshing = false
+            }
+
+            override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest,
+                error: WebResourceError
+            ) {
+                if (request.isForMainFrame && !showingErrorPage) {
+                    showingErrorPage = true
+                    loading.visibility = View.GONE
+                    swipeRefresh.isRefreshing = false
+                    view.loadDataWithBaseURL(
+                        APP_URL, errorPageHtml(), "text/html", "UTF-8", null
+                    )
+                }
+            }
+        }
+        webView.webChromeClient = WebChromeClient()
+
+        // Plain http(s) downloads go to the system browser/downloader.
+        // The JSON backup uses the saveBackup bridge instead (blob: URLs
+        // cannot be downloaded by WebView directly).
+        webView.setDownloadListener { url, _, _, _, _ ->
+            if (url.startsWith("http")) openExternal(url)
+        }
+
+        webView.addJavascriptInterface(MinuBankBridge(), "MinuBankAndroid")
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState)
+        } else {
+            webView.loadUrl(APP_URL)
+        }
+    }
+
+    /** JS bridge exposed to the web app as window.MinuBankAndroid. */
+    inner class MinuBankBridge {
+
+        @JavascriptInterface
+        fun getPlatform(): String = "android"
+
+        /** Opens the native Google account picker. */
+        @JavascriptInterface
+        fun signInWithGoogle() {
+            runOnUiThread { startNativeGoogleSignIn() }
+        }
+
+        /** Saves the JSON backup into the Downloads folder. */
+        @JavascriptInterface
+        fun saveBackup(filename: String, content: String) {
+            runOnUiThread { saveToDownloads(filename, content) }
+        }
+    }
+
+    private fun startNativeGoogleSignIn() {
+        val webClientId = getString(R.string.google_web_client_id)
+        if (webClientId.startsWith("REPLACE_ME")) {
+            sendSignInError(
+                "Google sign-in is not set up in this build yet. " +
+                    "(Owner: paste the Web client ID into strings.xml.)"
+            )
+            return
+        }
+        val option = GetGoogleIdOption.Builder()
+            .setServerClientId(webClientId)
+            .setFilterByAuthorizedAccounts(false)
+            .build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(option)
+            .build()
+        val credentialManager = CredentialManager.create(this)
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val result = credentialManager.getCredential(this@MainActivity, request)
+                val credential = result.credential
+                if (credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                    webView.evaluateJavascript(
+                        "window.__minubankGoogleIdToken && " +
+                            "window.__minubankGoogleIdToken(${JSONObject.quote(idToken)})",
+                        null
+                    )
+                } else {
+                    sendSignInError("Google sign-in returned an unexpected credential. Please try again.")
+                }
+            } catch (e: GetCredentialCancellationException) {
+                sendSignInError("Sign-in was cancelled. Tap Continue with Google when you are ready.")
+            } catch (e: NoCredentialException) {
+                sendSignInError(
+                    "No Google account was available on this phone. " +
+                        "Add your Google account in phone Settings, then try again."
+                )
+            } catch (e: Exception) {
+                sendSignInError("Google sign-in failed: ${e.message ?: "please try again."}")
+            }
+        }
+    }
+
+    private fun sendSignInError(message: String) {
+        webView.evaluateJavascript(
+            "window.__minubankGoogleSignInError && " +
+                "window.__minubankGoogleSignInError(${JSONObject.quote(message)})",
+            null
+        )
+    }
+
+    private fun saveToDownloads(filename: String, content: String) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, filename)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+                val uri = contentResolver.insert(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
+                ) ?: throw IllegalStateException("Could not create the backup file")
+                contentResolver.openOutputStream(uri)?.use {
+                    it.write(content.toByteArray(Charsets.UTF_8))
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                val dir = Environment.getExternalStoragePublicDirectory(
+                    Environment.DIRECTORY_DOWNLOADS
+                )
+                dir.mkdirs()
+                File(dir, filename).writeText(content, Charsets.UTF_8)
+            }
+            Toast.makeText(this, "Backup saved to Downloads", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(
+                this, "Could not save the backup: ${e.message}", Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun isExternalScheme(url: String): Boolean {
+        val lower = url.lowercase(Locale.US)
+        return lower.startsWith("tel:") ||
+            lower.startsWith("mailto:") ||
+            lower.startsWith("sms:") ||
+            lower.startsWith("geo:") ||
+            lower.startsWith("intent:")
+    }
+
+    private fun openExternal(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "No app found to open this link", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun errorPageHtml(): String = """
+        <!DOCTYPE html>
+        <html><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          body{background:#eaf4f0;color:#17332c;font-family:sans-serif;
+               display:flex;flex-direction:column;align-items:center;
+               justify-content:center;min-height:100vh;margin:0;padding:24px;
+               text-align:center;box-sizing:border-box}
+          h1{font-size:22px;margin:0 0 8px}
+          p{color:#5d7a71;margin:0 0 24px;line-height:1.5}
+          a{background:#0f766e;color:#fff;text-decoration:none;
+            font-weight:bold;padding:14px 36px;border-radius:999px}
+        </style></head>
+        <body>
+          <h1>🐱 No internet connection</h1>
+          <p>MinuBank could not load. Check your connection and try again.</p>
+          <a href="$APP_URL">Retry</a>
+        </body></html>
+    """.trimIndent()
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        webView.saveState(outState)
+    }
+
+    override fun onPause() {
+        webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+    }
+
+    override fun onDestroy() {
+        webView.destroy()
+        super.onDestroy()
+    }
+}

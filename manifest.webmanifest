@@ -1,6 +1,6 @@
 {
   "background_color": "#eaf4f0",
-  "description": "আপনার প্রতিদিনের সঞ্চয় — daily bank savings tracker synced to your own private GitHub repo.",
+  "description": "আপনার প্রতিদিনের সঞ্চয় — daily bank savings tracker, synced to your own account.",
   "display": "standalone",
   "icons": [
     {
