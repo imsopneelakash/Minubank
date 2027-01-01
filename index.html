@@ -1770,7 +1770,7 @@ if (firebaseReady) {
       [3, 7, 14, 21, 30, 45, 60, 90, 120, 180, 270, 365],
       m.streak.longest, function(g){ return g + "-Day Streak"; });
     series("Savings Milestones", "cat-coin", "tk",
-      [1000, 5000, 10000, 25000, 50000, 75000, 100000, 150000, 200000, 300000, 500000, 750000, 1000000, 2500000, 5000000],
+      [1000, 2000, 5000, 10000, 20000, 30000, 50000, 75000, 100000, 150000, 200000, 250000, 300000, 400000, 500000],
       m.balance, function(g){ return fmtTk(g) + " Savings"; });
     series("Deposit Count", "cat-deposit", "count",
       [1, 10, 30, 50, 100, 200, 365, 500],
@@ -1783,7 +1783,7 @@ if (firebaseReady) {
     one("Targets", "cat-target", "count", "target-set", "First Target Set", "Bronze", m.targetsSet, 1);
     series("Targets", "cat-target", "count", [1, 3, 5],
       m.targetsReached, function(g){ return g === 1 ? "Target Reached" : g + " Targets Reached"; });
-    series("Targets", "cat-party", "tk", [100000, 500000, 1000000],
+    series("Targets", "cat-party", "tk", [50000, 100000, 500000],
       m.biggestReached, function(g){ return fmtTk(g) + " Target Reached"; });
     series("Big Deposits", "cat-coin", "tk", [5000, 10000, 25000, 50000, 100000],
       m.maxSingle, function(g){ return "Single Deposit " + fmtTk(g); });
