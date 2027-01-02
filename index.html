@@ -290,6 +290,17 @@
   .year-card{border-radius:18px;padding:18px;background:linear-gradient(150deg,#0b3d24,#04150d 70%);border:1px solid rgba(34,197,94,.5)}
   .year-card .yc-title{font-size:1.3rem;font-weight:900}
   .year-card .yc-big{font-size:2rem;font-weight:900;color:var(--green2);margin:4px 0}
+  .gold-main{font-size:1.65rem;font-weight:900;color:var(--amber);line-height:1.2}
+  .gold-sub{color:var(--muted);font-weight:800;margin-top:3px}
+  .gold-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .gold-progress>div{background:linear-gradient(90deg,#d97706,#fbbf24)}
+  .gold-karats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+  .gold-karats button{border:1.5px solid var(--line);background:rgba(4,21,13,.7);border-radius:13px;padding:10px;font-weight:900;min-height:46px}
+  .gold-karats button.active{background:linear-gradient(135deg,#fcd34d,#f59e0b);color:#04150d;border-color:transparent}
+  .gold-price-row{display:flex;gap:8px;align-items:stretch}
+  .gold-price-row label{flex:1;color:var(--muted);font-weight:800;font-size:.82rem}
+  .gold-price-row input{width:100%;margin-top:5px;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;background:rgba(4,21,13,.7);color:#fff;font-weight:800;min-height:48px}
+  .gold-price-row .btn{align-self:flex-end;min-height:48px}
 </style>
 </head>
 <body>
@@ -570,6 +581,10 @@
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-idea"/></svg>Forecast</h3>
           <div id="forecastBody"><p class="hint" style="margin:0">Loading forecast…</p></div>
+        </div>
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-coin"/></svg>Gold Value</h3>
+          <div id="goldBody"><p class="hint" style="margin:0">Loading gold value…</p></div>
         </div>
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent transactions</h3>
@@ -1036,13 +1051,21 @@ function loadFirebase(){
 
   /* ---------------- data model ---------------- */
   var MAIN_ACCT = "main";
+  var GOLD_DEFAULT_PRICES = { "22": 198405, "21": 189482, "18": 162771 };
+  var GOLD_DEFAULT_DATE = "2026-12-30";
+  var GOLD_DEFAULT_SOURCE = "BAJUS rate effective 30 Dec 2026";
   function blankData(){
     return {
       app: "MinuBank", version: 2,
       openingBalance: null, openingDate: null,
       accounts: [{ id: MAIN_ACCT, name: "Main Account", opening: null, openingDate: null }],
       deposits: [], target: null, targets: [],
-      settings: { reminder: { enabled: false, time: "21:00" }, pinHash: null, pinSalt: null },
+      settings: { reminder: { enabled: false, time: "21:00" }, pinHash: null, pinSalt: null,
+        goldKarat: 22, goldPricePerBhori: GOLD_DEFAULT_PRICES["22"],
+        goldPrices: { "22": 198405, "21": 189482, "18": 162771 },
+        goldPriceDate: GOLD_DEFAULT_DATE,
+        goldPriceDates: { "22": GOLD_DEFAULT_DATE, "21": GOLD_DEFAULT_DATE, "18": GOLD_DEFAULT_DATE },
+        goldPriceSource: GOLD_DEFAULT_SOURCE },
       updatedAt: new Date().toISOString()
     };
   }
@@ -1096,6 +1119,22 @@ function loadFirebase(){
           time: /^\d{2}:\d{2}$/.test(r.time || "") ? r.time : "21:00" };
         if(raw.settings.pinHash) d.settings.pinHash = String(raw.settings.pinHash);
         if(raw.settings.pinSalt) d.settings.pinSalt = String(raw.settings.pinSalt);
+        var gk = [22,21,18].indexOf(Number(raw.settings.goldKarat)) >= 0 ? Number(raw.settings.goldKarat) : 22;
+        d.settings.goldKarat = gk;
+        ["22","21","18"].forEach(function(k){
+          var gp = raw.settings.goldPrices && Number(raw.settings.goldPrices[k]);
+          if(isFinite(gp) && gp > 0) d.settings.goldPrices[k] = gp;
+          var gd = raw.settings.goldPriceDates && raw.settings.goldPriceDates[k];
+          if(/^\d{4}-\d{2}-\d{2}$/.test(gd || "")) d.settings.goldPriceDates[k] = gd;
+        });
+        var gsel = Number(raw.settings.goldPricePerBhori);
+        if(isFinite(gsel) && gsel > 0 && !(raw.settings.goldPrices && raw.settings.goldPrices[String(gk)]))
+          d.settings.goldPrices[String(gk)] = gsel;
+        d.settings.goldPricePerBhori = d.settings.goldPrices[String(gk)];
+        d.settings.goldPriceDate = /^\d{4}-\d{2}-\d{2}$/.test(raw.settings.goldPriceDate || "")
+          ? raw.settings.goldPriceDate : d.settings.goldPriceDates[String(gk)];
+        d.settings.goldPriceDates[String(gk)] = d.settings.goldPriceDate;
+        if(raw.settings.goldPriceSource) d.settings.goldPriceSource = String(raw.settings.goldPriceSource).slice(0,80);
       }
       // keep legacy opening mirror = main account opening
       var main = d.accounts.filter(function(a){ return a.id === MAIN_ACCT; })[0] || d.accounts[0];
@@ -2199,6 +2238,112 @@ function loadFirebase(){
           ' · +৳500/day → <b>' + esc(fmtDate(f.reach500)) + '</b></p>');
   }
 
+
+  /* ---------------- Gold Value ---------------- */
+  function goldSettings(data){
+    var s = (data && data.settings) || {};
+    var karat = [22,21,18].indexOf(Number(s.goldKarat)) >= 0 ? Number(s.goldKarat) : 22;
+    var prices = {};
+    ["22","21","18"].forEach(function(k){
+      var v = s.goldPrices && Number(s.goldPrices[k]);
+      prices[k] = (isFinite(v) && v > 0) ? v : GOLD_DEFAULT_PRICES[k];
+    });
+    var sel = Number(s.goldPricePerBhori);
+    if(isFinite(sel) && sel > 0 && !(s.goldPrices && s.goldPrices[String(karat)])) prices[String(karat)] = sel;
+    var dates = {};
+    ["22","21","18"].forEach(function(k){
+      var dv = s.goldPriceDates && s.goldPriceDates[k];
+      dates[k] = /^\d{4}-\d{2}-\d{2}$/.test(dv || "") ? dv : GOLD_DEFAULT_DATE;
+    });
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(s.goldPriceDate || "") ? s.goldPriceDate : dates[String(karat)];
+    dates[String(karat)] = date;
+    return { karat: karat, price: prices[String(karat)], prices: prices,
+      date: date, dates: dates, source: s.goldPriceSource || GOLD_DEFAULT_SOURCE };
+  }
+  function goldInfo(data){
+    var g = goldSettings(data), balance = totalBalance(data);
+    var usable = Math.max(0, balance);
+    var bhori = usable / g.price;
+    var wholeBhori = Math.floor(bhori);
+    var anaFloat = (bhori - wholeBhori) * 16;
+    var wholeAna = Math.floor(anaFloat);
+    var roti = (anaFloat - wholeAna) * 6;
+    var nextTarget = (wholeBhori + 1) * g.price;
+    return { balance: balance, karat: g.karat, price: g.price, prices: g.prices,
+      date: g.date, dates: g.dates, source: g.source, bhori: bhori,
+      grams: bhori * 11.664, wholeBhori: wholeBhori, wholeAna: wholeAna, roti: roti,
+      percentOfBhori: bhori * 100, progressToNext: (bhori - wholeBhori) * 100,
+      neededForNext: Math.max(0, nextTarget - balance), nextBhori: wholeBhori + 1 };
+  }
+  function fmtGoldNum(n, digits){
+    var s = Number(n).toFixed(digits);
+    if(s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s;
+  }
+  function fmtDateShort(s){
+    if(!s) return "";
+    var d = parseDate(s);
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+  function renderGold(){
+    var box = $("goldBody"); if(!box || !state.data) return;
+    var g = goldInfo(state.data);
+    var breakdown = g.wholeBhori + " bhori · " + g.wholeAna + " ana · " + fmtGoldNum(g.roti, 2) + " roti";
+    box.innerHTML =
+      '<div class="gold-main">' + esc(breakdown) + '</div>' +
+      '<div class="gold-sub">Your ' + fmtTk(g.balance) + ' savings in ' + g.karat + 'K gold</div>' +
+      '<div class="gold-grid">' +
+      '<div class="mini-stat"><small>Bhori</small><strong>' + fmtGoldNum(g.bhori, 4) + '</strong></div>' +
+      '<div class="mini-stat"><small>Grams</small><strong>' + fmtGoldNum(g.grams, 3) + ' g</strong></div>' +
+      '<div class="mini-stat"><small>Of 1 bhori</small><strong>' + fmtGoldNum(g.percentOfBhori, g.percentOfBhori < 1 ? 3 : 1) + '%</strong></div></div>' +
+      '<div class="progress gold-progress" aria-label="Progress to next bhori"><div style="width:' +
+        Math.min(100, Math.max(0, g.progressToNext)) + '%"></div></div>' +
+      '<p class="hint" style="margin:0">' + fmtGoldNum(g.progressToNext, 1) + '% of bhori ' + g.nextBhori +
+        ' · save <b>' + fmtTk(Math.ceil(g.neededForNext)) + '</b> more for ' + g.nextBhori + ' full bhori</p>' +
+      '<div class="gold-karats" role="group" aria-label="Gold karat">' +
+      [22,21,18].map(function(k){
+        return '<button type="button" data-gold-karat="' + k + '"' +
+          (k === g.karat ? ' class="active"' : '') + '>' + k + 'K</button>';
+      }).join("") + '</div>' +
+      '<div class="gold-price-row"><label>Price per bhori (Tk)' +
+      '<input id="goldPriceInput" type="number" inputmode="decimal" min="1" step="1" value="' + esc(g.price) + '"></label>' +
+      '<button class="btn small" type="button" id="goldPriceSave">Update</button></div>' +
+      '<p class="hint" style="margin:9px 0 0">' + esc(g.source) + ' · price updated: ' +
+      esc(fmtDateShort(g.date)) + ' · tap price to update. Not a live price.</p>';
+    box.querySelectorAll("[data-gold-karat]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var k = Number(btn.getAttribute("data-gold-karat"));
+        if(k === goldSettings(state.data).karat) return;
+        saveChange(function(data){
+          var cur = goldSettings(data);
+          data.settings.goldKarat = k;
+          data.settings.goldPrices = cur.prices;
+          data.settings.goldPriceDates = cur.dates;
+          data.settings.goldPricePerBhori = cur.prices[String(k)];
+          data.settings.goldPriceDate = cur.dates[String(k)];
+          data.settings.goldPriceSource = cur.source;
+        }, "gold karat", k + "K gold selected").catch(function(){});
+      });
+    });
+    $("goldPriceSave").addEventListener("click", function(){
+      var price = Number($("goldPriceInput").value);
+      if(!isFinite(price) || price <= 0 || price > 10000000){
+        toast("Enter a valid gold price per bhori", "cat-idea"); return;
+      }
+      saveChange(function(data){
+        var cur = goldSettings(data), k = String(cur.karat);
+        cur.prices[k] = price; cur.dates[k] = todayStr();
+        data.settings.goldKarat = cur.karat;
+        data.settings.goldPrices = cur.prices;
+        data.settings.goldPriceDates = cur.dates;
+        data.settings.goldPricePerBhori = price;
+        data.settings.goldPriceDate = todayStr();
+        data.settings.goldPriceSource = "Your updated " + cur.karat + "K price";
+      }, "gold price", "Gold price updated").catch(function(){});
+    });
+  }
+
   var calMonth = null; // "YYYY-MM"
   function calendarInfo(data, mk){
     var p = mk.split("-"), y = +p[0], m = +p[1];
@@ -2463,7 +2608,7 @@ function loadFirebase(){
     deferredRenderHandle = null;
     if(!state.data) return;
     renderDeposit(); renderHistory(); renderTarget(); renderSettings();
-    renderDashExtras(); renderReport(); renderForecast(); renderCalendar(); renderYearly();
+    renderDashExtras(); renderReport(); renderForecast(); renderGold(); renderCalendar(); renderYearly();
   }
   function cancelDeferredRender(){
     if(deferredRenderHandle == null) return;
