@@ -970,6 +970,70 @@ function loadFirebase(){
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3600);
   }
 
+
+  /* ---- file download / share ----
+     Android WebView silently drops blob: downloads, so inside the app
+     every file goes through the native bridge (saveFile/shareFile,
+     base64). Browsers keep the normal blob download / Web Share. */
+  function blobToBase64(blob, cb){
+    var r = new FileReader();
+    r.onload = function(){ cb(String(r.result).split(",")[1] || ""); };
+    r.onerror = function(){ cb(null); };
+    r.readAsDataURL(blob);
+  }
+  function saveBlob(filename, blob, okMsg, icon){
+    var bridge = window.MinuBankAndroid;
+    if(bridge && typeof bridge.saveFile === "function"){
+      blobToBase64(blob, function(b64){
+        var ok = false;
+        if(b64){ try{ ok = bridge.saveFile(filename, blob.type || "application/octet-stream", b64); }catch(e){} }
+        toast(ok ? okMsg : "Could not save the file — please try again", ok ? icon : "cat-idea");
+      });
+      return;
+    }
+    if(bridge && typeof bridge.saveBackup === "function" &&
+       /^(text\/|application\/json)/.test(blob.type || "")){
+      // Older APK: text-only bridge.
+      blob.text().then(function(text){
+        bridge.saveBackup(filename, text);
+        toast(okMsg, icon);
+      });
+      return;
+    }
+    if(bridge){
+      toast("Please update the MinuBank app to download this file", "cat-idea");
+      return;
+    }
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    toast(okMsg, icon);
+  }
+  function saveText(filename, text, mime, okMsg, icon){
+    saveBlob(filename, new Blob([text], { type: mime }), okMsg, icon);
+  }
+  function shareBlob(filename, blob, title){
+    var bridge = window.MinuBankAndroid;
+    if(bridge && typeof bridge.shareFile === "function"){
+      blobToBase64(blob, function(b64){
+        var ok = false;
+        if(b64){ try{ ok = bridge.shareFile(filename, blob.type || "application/octet-stream", b64); }catch(e){} }
+        if(!ok) toast("Could not open sharing — please try again", "cat-idea");
+      });
+      return;
+    }
+    var file = new File([blob], filename, { type: blob.type });
+    if(!bridge && navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: title }).catch(function(){});
+    } else if(bridge){
+      toast("Please update the MinuBank app to share this file", "cat-idea");
+    } else {
+      saveBlob(filename, blob, "Sharing not available here — image downloaded", "cat-idea");
+    }
+  }
+
   /* ---------------- data model ---------------- */
   var MAIN_ACCT = "main";
   function blankData(){
@@ -1358,22 +1422,9 @@ function loadFirebase(){
     });
   });
   $("exportBtn").addEventListener("click", function(){
-    var filename = "minubank-backup-" + todayStr() + ".json";
-    var text = JSON.stringify(state.data, null, 2);
-    // Inside the Android app, save through the native bridge
-    // (WebView cannot download blob: URLs by itself).
-    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.saveBackup === "function"){
-      window.MinuBankAndroid.saveBackup(filename, text);
-      toast("Backup saved to Downloads", "cat-coin");
-      return;
-    }
-    var blob = new Blob([text], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    toast("Backup downloaded", "cat-coin");
+    saveText("minubank-backup-" + todayStr() + ".json",
+      JSON.stringify(state.data, null, 2), "application/json",
+      "Backup saved to Downloads", "cat-coin");
   });
 
   /* Signed-in session: subscribe to users/{uid}; a brand-new user
@@ -2806,20 +2857,17 @@ function loadFirebase(){
 
   $("yearSelect").addEventListener("change", renderYearly);
   $("yearPngBtn").addEventListener("click", function(){
+    var filename = "minubank-" + $("yearSelect").value + "-report.png";
     yearlyCanvas().toBlob(function(blob){
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "minubank-" + $("yearSelect").value + "-report.png";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      if(blob) saveBlob(filename, blob, "Report image saved to Downloads", "cat-chart");
+      else toast("Could not create the image — please try again", "cat-idea");
     }, "image/png");
   });
   $("yearShareBtn").addEventListener("click", function(){
+    var y = $("yearSelect").value;
     yearlyCanvas().toBlob(function(blob){
-      var file = new File([blob], "minubank-" + $("yearSelect").value + "-report.png", { type: "image/png" });
-      if(navigator.canShare && navigator.canShare({ files: [file] })){
-        navigator.share({ files: [file], title: "My MinuBank " + $("yearSelect").value }).catch(function(){});
-      } else { $("yearPngBtn").click(); toast("Sharing not available here — image downloaded", "cat-idea"); }
+      if(blob) shareBlob("minubank-" + y + "-report.png", blob, "My MinuBank " + y);
+      else toast("Could not create the image — please try again", "cat-idea");
     }, "image/png");
   });
   $("yearCsvBtn").addEventListener("click", function(){
@@ -2828,11 +2876,9 @@ function loadFirebase(){
     state.data.deposits.filter(function(x){ return x.date.slice(0,4) === y; })
       .sort(function(a,b){ return (a.date+a.time) < (b.date+b.time) ? -1 : 1; })
       .forEach(function(x){ rows.push([x.date, x.time, x.type, x.amount, '"' + String(x.note||"").replace(/"/g,'""') + '"']); });
-    var blob = new Blob([rows.map(function(r){ return r.join(","); }).join("\n")], { type: "text/csv" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "minubank-" + y + ".csv";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    saveText("minubank-" + y + ".csv",
+      rows.map(function(r){ return r.join(","); }).join("\n"), "text/csv",
+      "Yearly CSV saved to Downloads", "cat-chart");
   });
   $("reportCsvBtn").addEventListener("click", function(){
     var mk = $("reportMonth").value;
@@ -2847,18 +2893,8 @@ function loadFirebase(){
     var csv = rows.map(function(r){
       return r.map(function(c){ return '"' + String(c) + '"'; }).join(",");
     }).join("\n");
-    var filename = "minubank-report-" + mk + ".csv";
-    if(window.MinuBankAndroid && typeof window.MinuBankAndroid.saveBackup === "function"){
-      window.MinuBankAndroid.saveBackup(filename, csv);
-      toast("Report saved to Downloads", "cat-chart");
-      return;
-    }
-    var blob = new Blob([csv], { type: "text/csv" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    toast("CSV report downloaded", "cat-chart");
+    saveText("minubank-report-" + mk + ".csv", csv, "text/csv",
+      "Report saved to Downloads", "cat-chart");
   });
   $("reportPrintBtn").addEventListener("click", function(){ window.print(); });
 

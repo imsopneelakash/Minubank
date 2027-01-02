@@ -21,8 +21,8 @@ android {
         applicationId = "com.akashrahman.minubank"
         minSdk = 23
         targetSdk = 35
-        versionCode = 9
-        versionName = "3.2"
+        versionCode = 10
+        versionName = "3.3"
     }
 
     // Stable signing: the debug keystore is committed base64-encoded

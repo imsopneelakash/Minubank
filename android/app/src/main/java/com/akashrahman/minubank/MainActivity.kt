@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Base64
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
@@ -27,6 +28,7 @@ import androidx.credentials.exceptions.NoCredentialException
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.FragmentActivity
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -201,10 +203,47 @@ class MainActivity : FragmentActivity() {
             runOnUiThread { startNativeGoogleSignIn() }
         }
 
-        /** Saves the JSON backup into the Downloads folder. */
+        /** Saves the JSON backup into the Downloads folder (legacy). */
         @JavascriptInterface
         fun saveBackup(filename: String, content: String) {
-            runOnUiThread { saveToDownloads(filename, content) }
+            saveFileBytes(filename, "application/json",
+                content.toByteArray(Charsets.UTF_8))
+        }
+
+        /**
+         * Saves a base64 file (report PNG/CSV, backup JSON) into
+         * Downloads. WebView cannot download blob: URLs itself, so the
+         * page sends the bytes here. Returns true only when saved.
+         */
+        @JavascriptInterface
+        fun saveFile(filename: String, mimeType: String, base64: String): Boolean {
+            val bytes = decodeBase64(base64) ?: return false
+            return saveFileBytes(filename, mimeType, bytes)
+        }
+
+        /** Shares a base64 file via the Android share chooser. */
+        @JavascriptInterface
+        fun shareFile(filename: String, mimeType: String, base64: String): Boolean {
+            val bytes = decodeBase64(base64) ?: return false
+            return try {
+                val dir = File(cacheDir, "shared").apply { mkdirs() }
+                val file = File(dir, safeFilename(filename))
+                file.writeBytes(bytes)
+                val uri = FileProvider.getUriForFile(
+                    this@MainActivity, "$packageName.fileprovider", file
+                )
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType.ifBlank { "application/octet-stream" }
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                runOnUiThread {
+                    startActivity(Intent.createChooser(intent, "Share MinuBank file"))
+                }
+                true
+            } catch (e: Exception) {
+                false
+            }
         }
 
         /** Daily reminder settings from the web app. */
@@ -336,33 +375,59 @@ class MainActivity : FragmentActivity() {
         )
     }
 
-    private fun saveToDownloads(filename: String, content: String) {
-        try {
+    private fun decodeBase64(base64: String): ByteArray? = try {
+        Base64.decode(base64, Base64.DEFAULT)
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun safeFilename(filename: String): String =
+        filename.substringAfterLast('/').substringAfterLast('\\')
+            .ifBlank { "minubank-file" }
+
+    /** Writes bytes to Downloads (MediaStore on API 29+). */
+    private fun saveFileBytes(filename: String, mimeType: String, bytes: ByteArray): Boolean {
+        val name = safeFilename(filename)
+        val mime = mimeType.ifBlank { "application/octet-stream" }
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
-                    put(MediaStore.Downloads.DISPLAY_NAME, filename)
-                    put(MediaStore.Downloads.MIME_TYPE, if (filename.endsWith(".csv")) "text/csv" else "application/json")
+                    put(MediaStore.Downloads.DISPLAY_NAME, name)
+                    put(MediaStore.Downloads.MIME_TYPE, mime)
                     put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                    put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val uri = contentResolver.insert(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
-                ) ?: throw IllegalStateException("Could not create the backup file")
-                contentResolver.openOutputStream(uri)?.use {
-                    it.write(content.toByteArray(Charsets.UTF_8))
+                ) ?: throw IllegalStateException("Could not create the file")
+                try {
+                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                        ?: throw IllegalStateException("Could not open the file")
+                    values.clear()
+                    values.put(MediaStore.Downloads.IS_PENDING, 0)
+                    contentResolver.update(uri, values, null, null)
+                } catch (e: Exception) {
+                    contentResolver.delete(uri, null, null)
+                    throw e
                 }
             } else {
-                @Suppress("DEPRECATION")
-                val dir = Environment.getExternalStoragePublicDirectory(
-                    Environment.DIRECTORY_DOWNLOADS
-                )
+                // Pre-Android 10: app-specific Downloads dir (no permission).
+                val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                    ?: filesDir
                 dir.mkdirs()
-                File(dir, filename).writeText(content, Charsets.UTF_8)
+                File(dir, name).writeBytes(bytes)
             }
-            Toast.makeText(this, "Backup saved to Downloads", Toast.LENGTH_SHORT).show()
+            runOnUiThread {
+                Toast.makeText(this, "Saved to Downloads", Toast.LENGTH_SHORT).show()
+            }
+            true
         } catch (e: Exception) {
-            Toast.makeText(
-                this, "Could not save the backup: ${e.message}", Toast.LENGTH_LONG
-            ).show()
+            runOnUiThread {
+                Toast.makeText(
+                    this, "Could not save the file: ${e.message}", Toast.LENGTH_LONG
+                ).show()
+            }
+            false
         }
     }
 
