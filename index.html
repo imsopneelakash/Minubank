@@ -273,6 +273,23 @@
   .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .target-item{margin-bottom:12px}
   @media print{body{background:#fff;color:#000}header.top,nav.tabs,#toast,footer,.no-print{display:none!important}.view{display:none!important}#view-history{display:block!important}.card{box-shadow:none;border-color:#ccc;background:#fff;color:#000}.hint,.tm-sub{color:#333}}
+
+  .fc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+  .cal-head strong{font-size:1.02rem}
+  .cal-nav{width:38px;height:38px;border-radius:12px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.1);color:var(--green2);font-size:1.15rem;font-weight:900}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal-dow{text-align:center;font-size:.68rem;font-weight:800;color:var(--muted);padding:2px 0}
+  .cal-day{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;background:rgba(255,255,255,.04);color:var(--muted);position:relative;border:1px solid transparent}
+  .cal-day small{font-size:.56rem;font-weight:800;line-height:1}
+  .cal-day.saved{background:rgba(34,197,94,.28);color:#d9ffe6;border-color:rgba(34,197,94,.55)}
+  .cal-day.missed{background:rgba(248,113,113,.13);color:#fca5a5}
+  .cal-day.today{outline:2px solid #f5a623;outline-offset:-2px;color:#fff}
+  .cal-day .wd-dot{position:absolute;top:3px;right:5px;width:6px;height:6px;border-radius:50%;background:#f87171}
+  .cal-day.blank{background:none}
+  .year-card{border-radius:18px;padding:18px;background:linear-gradient(150deg,#0b3d24,#04150d 70%);border:1px solid rgba(34,197,94,.5)}
+  .year-card .yc-title{font-size:1.3rem;font-weight:900}
+  .year-card .yc-big{font-size:2rem;font-weight:900;color:var(--green2);margin:4px 0}
 </style>
 </head>
 <body>
@@ -549,6 +566,11 @@
           <h3><svg aria-hidden="true"><use href="#cat-chart"/></svg>Monthly Analytics</h3>
           <div id="analyticsChart"><p class="hint" style="margin:0">Loading chart…</p></div>
         </div>
+
+        <div class="card">
+          <h3><svg aria-hidden="true"><use href="#cat-idea"/></svg>Forecast</h3>
+          <div id="forecastBody"><p class="hint" style="margin:0">Loading forecast…</p></div>
+        </div>
         <div class="card">
           <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Recent transactions</h3>
           <div id="recentList"></div>
@@ -652,6 +674,21 @@
           <button class="btn secondary" type="button" id="reportCsvBtn">Export CSV</button>
           <button class="btn secondary" type="button" id="reportPrintBtn">Print / PDF</button>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3><svg aria-hidden="true"><use href="#cat-history"/></svg>Deposit Calendar</h3>
+        <div id="calendarBody"><p class="hint" style="margin:0">Loading calendar…</p></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3><svg aria-hidden="true"><use href="#cat-party"/></svg>Yearly Report Card</h3>
+        <label class="f"><span>Year</span><select id="yearSelect" aria-label="Report year"></select></label>
+        <div id="yearlyBody"></div>
+        <div class="row two no-print" style="margin-top:12px">
+          <button class="btn secondary" type="button" id="yearPngBtn">Download Image</button>
+          <button class="btn secondary" type="button" id="yearCsvBtn">Export CSV</button>
+        </div>
+        <button class="btn secondary block no-print" type="button" id="yearShareBtn" style="margin-top:10px">Share Report Card</button>
       </div>
     </section>
 
@@ -2062,6 +2099,173 @@ function loadFirebase(){
   }
 
 
+
+  /* ---------------- Forecast / Calendar / Yearly ---------------- */
+  function forecastInfo(data){
+    var today = todayStr(), bal = totalBalance(data);
+    var start30 = addDays(today, -29), net30 = 0, first = null, netAll = 0;
+    data.deposits.forEach(function(x){
+      var a = txAmt(x); netAll += a;
+      if(x.date >= start30 && x.date <= today) net30 += a;
+      if(!first || x.date < first) first = x.date;
+    });
+    var pace, basis;
+    if(first && diffDays(first, today) >= 7){ pace = net30 / 30; basis = "last 30 days"; }
+    else if(first){ var span = Math.max(1, diffDays(first, today) + 1); pace = netAll / span; basis = "since you started (" + span + " days)"; }
+    else { pace = 0; basis = "no deposits yet"; }
+    function proj(months){ return bal + pace * months * 30.44; }
+    function reachDate(extra){
+      var rate = pace + (extra || 0);
+      if(bal >= 500000) return today;
+      if(rate <= 0) return null;
+      return addDays(today, Math.ceil((500000 - bal) / rate));
+    }
+    return { balance: bal, pace: pace, basis: basis,
+      in3: proj(3), in6: proj(6), in12: proj(12),
+      reach: reachDate(0), reach100: reachDate(100), reach500: reachDate(500) };
+  }
+  function renderForecast(){
+    var box = $("forecastBody"); if(!box || !state.data) return;
+    var f = forecastInfo(state.data);
+    if(f.pace <= 0){
+      box.innerHTML = '<p class="hint" style="margin:0">Deposit regularly and your forecast will appear here — ' +
+        'how much you could have in 3, 6 and 12 months, and when you reach ৳5,00,000.</p>' +
+        '<p class="hint" style="margin:8px 0 0">Saving ৳500/day reaches ৳5,00,000 in about ' +
+        Math.max(1, Math.ceil((500000 - f.balance) / 500)) + ' days.</p>';
+      return;
+    }
+    box.innerHTML =
+      '<p class="hint" style="margin:0">At your recent pace of <b>' + fmtTk(Math.round(f.pace)) +
+      '/day</b> (' + esc(f.basis) + '):</p>' +
+      '<div class="fc-grid">' +
+      '<div class="mini-stat"><small>In 3 months</small><strong>' + fmtTk(Math.round(f.in3)) + '</strong></div>' +
+      '<div class="mini-stat"><small>In 6 months</small><strong>' + fmtTk(Math.round(f.in6)) + '</strong></div>' +
+      '<div class="mini-stat"><small>In 12 months</small><strong>' + fmtTk(Math.round(f.in12)) + '</strong></div></div>' +
+      (f.balance >= 500000
+        ? '<p class="badge-next">🏆 You already reached ৳5,00,000!</p>'
+        : '<p class="badge-next">🎯 ৳5,00,000 by <b>' + esc(fmtDate(f.reach)) + '</b>' +
+          ' · +৳100/day → <b>' + esc(fmtDate(f.reach100)) + '</b>' +
+          ' · +৳500/day → <b>' + esc(fmtDate(f.reach500)) + '</b></p>');
+  }
+
+  var calMonth = null; // "YYYY-MM"
+  function calendarInfo(data, mk){
+    var p = mk.split("-"), y = +p[0], m = +p[1];
+    var daysInMonth = new Date(y, m, 0).getDate();
+    var firstDow = new Date(y, m - 1, 1).getDay();
+    var byDay = {};
+    data.deposits.forEach(function(x){
+      if(x.date.slice(0,7) !== mk) return;
+      var d = +x.date.slice(8,10);
+      byDay[d] = byDay[d] || { dep: 0, wd: 0 };
+      if(isWithdraw(x)) byDay[d].wd += Math.abs(x.amount); else byDay[d].dep += Math.abs(x.amount);
+    });
+    var savedDays = 0, total = 0;
+    Object.keys(byDay).forEach(function(d){ if(byDay[d].dep > 0) savedDays++; total += byDay[d].dep; });
+    return { daysInMonth: daysInMonth, firstDow: firstDow, byDay: byDay, savedDays: savedDays, total: total };
+  }
+  function renderCalendar(){
+    var box = $("calendarBody"); if(!box || !state.data) return;
+    if(!calMonth) calMonth = todayStr().slice(0,7);
+    var info = calendarInfo(state.data, calMonth);
+    var p = calMonth.split("-");
+    var mNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    var today = todayStr();
+    var cells = ["Su","Mo","Tu","We","Th","Fr","Sa"].map(function(d){ return '<div class="cal-dow">' + d + '</div>'; }).join("");
+    for(var i = 0; i < info.firstDow; i++) cells += '<div class="cal-day blank"></div>';
+    for(var d = 1; d <= info.daysInMonth; d++){
+      var ds = calMonth + "-" + pad(d), e = info.byDay[d];
+      var cls = "cal-day" + (e && e.dep > 0 ? " saved" : (ds < today ? " missed" : "")) + (ds === today ? " today" : "");
+      var title = ds + (e ? " · deposited " + fmtTk(e.dep) + (e.wd ? " · withdrew " + fmtTk(e.wd) : "") : " · no deposit");
+      cells += '<div class="' + cls + '" title="' + esc(title) + '">' +
+        (e && e.wd ? '<span class="wd-dot"></span>' : "") + d +
+        (e && e.dep > 0 ? '<small>' + fmtTk(e.dep) + '</small>' : "") + '</div>';
+    }
+    box.innerHTML =
+      '<div class="cal-head"><button class="cal-nav" type="button" id="calPrev" aria-label="Previous month">‹</button>' +
+      '<strong>' + mNames[+p[1]-1] + ' ' + p[0] + '</strong>' +
+      '<button class="cal-nav" type="button" id="calNext" aria-label="Next month">›</button></div>' +
+      '<div class="cal-grid">' + cells + '</div>' +
+      '<p class="hint" style="margin:10px 0 0">Saved on <b>' + info.savedDays + ' day(s)</b> · deposited <b>' +
+      fmtTk(info.total) + '</b> · <span style="color:#f87171">●</span> = withdraw that day</p>';
+    function shift(n){
+      var dt = new Date(+p[0], +p[1] - 1 + n, 1);
+      calMonth = todayStr(dt).slice(0,7); renderCalendar();
+    }
+    $("calPrev").addEventListener("click", function(){ shift(-1); });
+    $("calNext").addEventListener("click", function(){ shift(1); });
+  }
+
+  function yearlyInfo(data, year){
+    var dep = 0, wd = 0, count = 0, months = {}, days = {};
+    data.deposits.forEach(function(x){
+      if(x.date.slice(0,4) !== String(year)) return;
+      var mk = x.date.slice(0,7);
+      months[mk] = months[mk] || 0;
+      if(isWithdraw(x)){ wd += Math.abs(x.amount); months[mk] -= Math.abs(x.amount); }
+      else { dep += Math.abs(x.amount); months[mk] += Math.abs(x.amount); count++; days[x.date] = true; }
+    });
+    var bestMonth = null, bestNet = null;
+    Object.keys(months).forEach(function(mk){ if(bestNet === null || months[mk] > bestNet){ bestNet = months[mk]; bestMonth = mk; } });
+    var dates = Object.keys(days).sort(), longest = 0, run = 0, prev = null;
+    dates.forEach(function(d){ run = (prev && diffDays(prev, d) === 1) ? run + 1 : 1; if(run > longest) longest = run; prev = d; });
+    var isCurrent = String(year) === todayStr().slice(0,4);
+    var denom = isCurrent ? diffDays(year + "-01-01", todayStr()) + 1 : 365;
+    var badges = 0;
+    try{ badges = badgesFor(data).filter(function(b){ return b.got; }).length; }catch(e){}
+    return { year: year, dep: dep, wd: wd, net: dep - wd, count: count, savedDays: dates.length,
+      bestMonth: bestMonth, bestNet: bestNet || 0, longest: longest,
+      avgPerDay: denom ? (dep - wd) / denom : 0, badges: badges };
+  }
+  function renderYearly(){
+    var sel = $("yearSelect"), box = $("yearlyBody");
+    if(!sel || !box || !state.data) return;
+    var years = {}; years[todayStr().slice(0,4)] = true;
+    state.data.deposits.forEach(function(x){ years[x.date.slice(0,4)] = true; });
+    var keys = Object.keys(years).sort().reverse(), cur = sel.value;
+    sel.innerHTML = keys.map(function(y){ return '<option value="' + y + '">' + y + '</option>'; }).join("");
+    sel.value = keys.indexOf(cur) >= 0 ? cur : keys[0];
+    var yi = yearlyInfo(state.data, sel.value);
+    var mNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    box.innerHTML = '<div class="year-card">' +
+      '<div class="yc-title">🐱 MinuBank ' + yi.year + '</div>' +
+      '<div class="hint">Net saved this year</div><div class="yc-big">' + fmtTk(yi.net) + '</div>' +
+      '<div class="fc-grid">' +
+      '<div class="mini-stat"><small>Deposits</small><strong>' + yi.count + '</strong><span>' + yi.savedDays + ' days</span></div>' +
+      '<div class="mini-stat"><small>Best month</small><strong>' + (yi.bestMonth ? mNames[+yi.bestMonth.slice(5,7)-1] : "—") + '</strong><span>' + fmtTk(yi.bestNet) + '</span></div>' +
+      '<div class="mini-stat"><small>Longest streak</small><strong>' + yi.longest + ' days</strong></div>' +
+      '<div class="mini-stat"><small>Average / day</small><strong>' + fmtTk(Math.round(yi.avgPerDay)) + '</strong></div>' +
+      '<div class="mini-stat"><small>Badges</small><strong>' + yi.badges + '</strong></div>' +
+      '<div class="mini-stat"><small>Withdrawn</small><strong>' + fmtTk(yi.wd) + '</strong></div>' +
+      '</div><p class="hint" style="margin:12px 0 0">Save Today, Secure Tomorrow</p></div>';
+  }
+  function yearlyCanvas(){
+    var yi = yearlyInfo(state.data, $("yearSelect").value);
+    var c = document.createElement("canvas"); c.width = 900; c.height = 1125;
+    var g = c.getContext("2d");
+    var grad = g.createLinearGradient(0,0,0,1125);
+    grad.addColorStop(0, "#0b3d24"); grad.addColorStop(1, "#04150d");
+    g.fillStyle = grad; g.fillRect(0,0,900,1125);
+    g.textAlign = "center";
+    g.fillStyle = "#f4fff8"; g.font = "900 64px system-ui, sans-serif";
+    g.fillText("🐱 MinuBank " + yi.year, 450, 140);
+    g.fillStyle = "#a7d8bc"; g.font = "700 34px system-ui, sans-serif";
+    g.fillText("Net saved this year", 450, 220);
+    g.fillStyle = "#4ade80"; g.font = "900 110px system-ui, sans-serif";
+    g.fillText(fmtTk(yi.net), 450, 350);
+    g.fillStyle = "#f4fff8"; g.font = "700 40px system-ui, sans-serif";
+    var lines = [
+      yi.count + " deposits · " + yi.savedDays + " saving days",
+      "Longest streak: " + yi.longest + " days",
+      "Average: " + fmtTk(Math.round(yi.avgPerDay)) + " / day",
+      "Badges unlocked: " + yi.badges
+    ];
+    lines.forEach(function(t, i){ g.fillText(t, 450, 500 + i * 90); });
+    g.fillStyle = "#a7d8bc"; g.font = "800 36px system-ui, sans-serif";
+    g.fillText("Save Today, Secure Tomorrow", 450, 1020);
+    return c;
+  }
+
   /* ---------------- v3: reminder ---------------- */
   var reminderBridgeSig = "";
   function depositedToday(data){
@@ -2208,7 +2412,7 @@ function loadFirebase(){
     deferredRenderHandle = null;
     if(!state.data) return;
     renderDeposit(); renderHistory(); renderTarget(); renderSettings();
-    renderDashExtras(); renderReport();
+    renderDashExtras(); renderReport(); renderForecast(); renderCalendar(); renderYearly();
   }
   function cancelDeferredRender(){
     if(deferredRenderHandle == null) return;
@@ -2599,6 +2803,37 @@ function loadFirebase(){
   });
 
   $("reportMonth").addEventListener("change", renderReport);
+
+  $("yearSelect").addEventListener("change", renderYearly);
+  $("yearPngBtn").addEventListener("click", function(){
+    yearlyCanvas().toBlob(function(blob){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "minubank-" + $("yearSelect").value + "-report.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    }, "image/png");
+  });
+  $("yearShareBtn").addEventListener("click", function(){
+    yearlyCanvas().toBlob(function(blob){
+      var file = new File([blob], "minubank-" + $("yearSelect").value + "-report.png", { type: "image/png" });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: "My MinuBank " + $("yearSelect").value }).catch(function(){});
+      } else { $("yearPngBtn").click(); toast("Sharing not available here — image downloaded", "cat-idea"); }
+    }, "image/png");
+  });
+  $("yearCsvBtn").addEventListener("click", function(){
+    var y = $("yearSelect").value;
+    var rows = [["Date","Time","Type","Amount","Note"]];
+    state.data.deposits.filter(function(x){ return x.date.slice(0,4) === y; })
+      .sort(function(a,b){ return (a.date+a.time) < (b.date+b.time) ? -1 : 1; })
+      .forEach(function(x){ rows.push([x.date, x.time, x.type, x.amount, '"' + String(x.note||"").replace(/"/g,'""') + '"']); });
+    var blob = new Blob([rows.map(function(r){ return r.join(","); }).join("\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "minubank-" + y + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
   $("reportCsvBtn").addEventListener("click", function(){
     var mk = $("reportMonth").value;
     var rows = [["Date","Time","Type","Account","Amount (BDT)","Note","Balance after"]];
